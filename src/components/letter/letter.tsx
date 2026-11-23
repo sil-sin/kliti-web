@@ -14,7 +14,7 @@ const Letter = async () => {
           height={44}
           className="rounded-full"
         />
-        <h2 className="mt-7 text-h font-light">{about.letterHeading}</h2>
+        <h2 data-reveal className="mt-7 text-h font-light">{about.letterHeading}</h2>
         <div className="mt-7 space-y-[1.55em] leading-[1.55]">
           {about.letter.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>

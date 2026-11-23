@@ -15,7 +15,7 @@ const en = {
     about: 'About',
     contact: 'Contact',
     dashboard: 'Dashboard',
-    signIn: 'Sign in',
+    signIn: 'Client gallery',
     account: 'Account',
     book: 'Book your date',
     openMenu: 'Open menu',
@@ -26,19 +26,14 @@ const en = {
     signOut: 'Sign out'
   },
   hero: {
-    title: 'Wedding photo and film,',
-    titleEm: 'as you lived it',
+    title: 'You live the day. We make it last forever.',
+    lead: 'Wedding photo and film across Albania.',
     cta: 'Book your date',
-    orMessage: 'Or message Klidjon on',
-    facts: [
-      { top: 'Photo and film', bottom: 'A full team' },
-      { top: 'Cinema cameras and drones', bottom: 'Latest gear' },
-      { top: 'Files, prints, CD', bottom: 'You choose' }
-    ],
-    note: 'You live the day. We make it last forever.'
+    orMessage: 'Or message Klidjon on'
   },
   services: {
-    heading: 'Photo, film and drone, with the latest gear'
+    heading: 'Photo, film and drone, with the latest gear',
+    text: 'A full team of photographers and videographers, with cinema cameras and drones. You choose files, prints or a CD.'
   },
   albums: {
     seeAll: 'See the whole portfolio',
@@ -163,7 +158,7 @@ const sq: Dictionary = {
     about: 'Rreth meje',
     contact: 'Kontakt',
     dashboard: 'Paneli',
-    signIn: 'Hyr',
+    signIn: 'Galeria juaj',
     account: 'Llogaria',
     book: 'Rezervo datën',
     openMenu: 'Hap menunë',
@@ -174,19 +169,14 @@ const sq: Dictionary = {
     signOut: 'Dil'
   },
   hero: {
-    title: 'Foto dhe video dasme,',
-    titleEm: 'ashtu siç e përjetuat',
+    title: 'Ju e jetoni ditën. Ne e bëjmë të përjetshme.',
+    lead: 'Foto dhe video dasmash në gjithë Shqipërinë.',
     cta: 'Rezervo datën',
-    orMessage: 'Ose i shkruani Klidjonit në',
-    facts: [
-      { top: 'Foto dhe video', bottom: 'Ekip i plotë' },
-      { top: 'Kamera kinematografike dhe dronë', bottom: 'Teknologjia më e fundit' },
-      { top: 'Skedarë, printime, CD', bottom: 'Ju zgjidhni' }
-    ],
-    note: 'Ju e jetoni ditën. Ne e bëjmë të përjetshme.'
+    orMessage: 'Ose i shkruani Klidjonit në'
   },
   services: {
-    heading: 'Foto, video dhe dron, me teknologjinë më të fundit'
+    heading: 'Foto, video dhe dron, me teknologjinë më të fundit',
+    text: 'Një ekip i plotë fotografësh dhe videografësh, me kamera kinematografike dhe dronë. Ju zgjidhni skedarë, printime ose CD.'
   },
   albums: {
     seeAll: 'Shikoni gjithë portofolin',
@@ -309,7 +299,7 @@ const it: Dictionary = {
     about: 'Chi sono',
     contact: 'Contatti',
     dashboard: 'Pannello',
-    signIn: 'Accedi',
+    signIn: 'La vostra galleria',
     account: 'Account',
     book: 'Prenota la data',
     openMenu: 'Apri il menu',
@@ -320,19 +310,14 @@ const it: Dictionary = {
     signOut: 'Esci'
   },
   hero: {
-    title: 'Foto e video di matrimonio,',
-    titleEm: "come l'avete vissuto",
+    title: 'Voi vivete il giorno. Noi lo rendiamo eterno.',
+    lead: "Foto e video di matrimonio in tutta l'Albania.",
     cta: 'Prenota la data',
-    orMessage: 'Oppure scrivete a Klidjon su',
-    facts: [
-      { top: 'Foto e video', bottom: 'Un team completo' },
-      { top: 'Cineprese e droni', bottom: 'Tecnologia più recente' },
-      { top: 'File, stampe, CD', bottom: 'Scegliete voi' }
-    ],
-    note: 'Voi vivete il giorno. Noi lo rendiamo eterno.'
+    orMessage: 'Oppure scrivete a Klidjon su'
   },
   services: {
-    heading: 'Foto, video e drone, con la tecnologia più recente'
+    heading: 'Foto, video e drone, con la tecnologia più recente',
+    text: 'Un team completo di fotografi e videomaker, con cineprese e droni. Scegliete voi tra file, stampe o CD.'
   },
   albums: {
     seeAll: 'Vedi tutto il portfolio',

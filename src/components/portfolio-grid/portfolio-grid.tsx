@@ -14,6 +14,7 @@ const PortfolioGrid = async ({ groups }: { groups: PortfolioGroup[] }) => {
             {photos.map(({ src, alt }) => (
               <div
                 key={src}
+                data-reveal
                 className="group relative aspect-[4/5] overflow-hidden bg-secondary"
               >
                 <Image

@@ -54,7 +54,7 @@ const Booking = () => {
       className="scroll-mt-6 bg-primary px-4 py-32 text-white md:px-10 xl:px-[10%]"
     >
       <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
-        <div>
+        <div data-reveal>
           <h2 id="book-heading" className="text-h font-normal text-white">
             {t.booking.heading}
           </h2>
@@ -65,7 +65,7 @@ const Booking = () => {
             “{message}”
           </p>
         </div>
-        <div className="lg:pt-4">
+        <div data-reveal className="lg:pt-4">
           <form
             onSubmit={handleSubmit}
             onInput={(e) => setFields(readForm(e.currentTarget))}
