@@ -6,7 +6,7 @@ interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   href: string
   children: React.ReactNode
   className?: string
-  variant?: 'default' | 'outline' | 'ghost' | 'link'
+  variant?: 'default' | 'outline' | 'light' | 'dark' | 'cream' | 'link'
   size?: 'default' | 'sm' | 'lg'
   external?: boolean
 }
@@ -24,26 +24,22 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
     },
     ref
   ) => {
-    // Base styles
     const baseStyles =
-      'inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50'
+      'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[transform,background-color,color] duration-200 active:translate-y-px'
 
-    // Variant styles - using your project's color scheme
     const variantStyles = {
-      default:
-        'bg-primary text-white hover:bg-primary/90 focus-visible:ring-primary/50',
-      outline:
-        'border border-input bg-background hover:bg-accent hover:text-accent-foreground focus-visible:ring-accent',
-      ghost:
-        'hover:bg-accent hover:text-accent-foreground focus-visible:ring-accent',
-      link: 'text-primary underline-offset-4 hover:underline focus-visible:ring-primary/50'
+      default: 'border-[1.5px] border-accent bg-accent text-white hover:border-primary hover:bg-primary',
+      outline: 'border-[1.5px] border-primary text-primary hover:bg-secondary-dark',
+      light: 'border-[1.5px] border-white bg-white text-primary hover:bg-secondary',
+      dark: 'border-[1.5px] border-primary bg-primary text-white hover:border-primary-light hover:bg-primary-light',
+      cream: 'border-[1.5px] border-gold-100 bg-gold-100 text-primary hover:border-gold-300 hover:bg-gold-300',
+      link: 'text-accent underline-offset-4 hover:underline'
     }
 
-    // Size styles
     const sizeStyles = {
-      default: 'h-10 px-6 py-2',
-      sm: 'h-8 px-3 py-1 text-sm',
-      lg: 'h-12 px-8 py-3 text-lg'
+      default: 'h-12 px-7 text-[15px]',
+      sm: 'h-9 px-4 text-sm',
+      lg: 'h-12 px-8 text-base'
     }
 
     // External link props

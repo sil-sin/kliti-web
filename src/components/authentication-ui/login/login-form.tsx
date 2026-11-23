@@ -1,5 +1,4 @@
 'use client'
-import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
@@ -17,15 +16,10 @@ export default function LoginForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
-    setFocus
+    formState: { errors }
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema)
   })
-
-  useEffect(() => {
-    setFocus('email')
-  }, [setFocus])
 
   const onSubmit = async (data: LoginFormData) => {
     setServerError(null)
@@ -49,38 +43,45 @@ export default function LoginForm() {
       <h1 className="text-3xl font-semibold text-center">Log In</h1>
 
       {serverError && (
-        <div className="p-3 bg-red-100 text-red-700 rounded text-center">
+        <div role="alert" className="p-3 bg-red-100 text-red-700 rounded text-center">
           Login failed. Please check your email and password and try again.
         </div>
       )}
 
       <div className="space-y-2">
-        <label className="block font-medium">Email</label>
+        <label htmlFor="login-email" className="block font-medium">Email</label>
         <input
-          aria-label="email-input"
+          id="login-email"
           type="email"
+          autoComplete="email"
+          spellCheck={false}
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? 'login-email-error' : undefined}
           {...register('email')}
           className={`w-full p-3 border rounded-md ${
             errors.email ? 'border-red-500' : 'border-gray-300'
           }`}
         />
         {errors.email && (
-          <p className="text-sm text-red-500">{errors.email.message}</p>
+          <p id="login-email-error" role="alert" className="text-sm text-red-500">{errors.email.message}</p>
         )}
       </div>
 
       <div className="space-y-2">
-        <label className="block font-medium">Password</label>
+        <label htmlFor="login-password" className="block font-medium">Password</label>
         <input
-          aria-label="password-input"
+          id="login-password"
           type="password"
+          autoComplete="current-password"
+          aria-invalid={!!errors.password}
+          aria-describedby={errors.password ? 'login-password-error' : undefined}
           {...register('password')}
           className={`w-full p-3 border rounded-md  ${
             errors.password ? 'border-red-500' : 'border-gray-300'
           }`}
         />
         {errors.password && (
-          <p className="text-sm text-red-500">{errors.password.message}</p>
+          <p id="login-password-error" role="alert" className="text-sm text-red-500">{errors.password.message}</p>
         )}
       </div>
 
@@ -89,7 +90,7 @@ export default function LoginForm() {
         variant={loading ? 'disabled' : 'primary'}
         fullWidth
       >
-        {loading ? 'Logging in...' : 'Log In'}
+        {loading ? 'Logging in…' : 'Log In'}
       </Button>
     </form>
   )

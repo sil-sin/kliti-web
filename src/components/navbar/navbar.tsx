@@ -1,21 +1,25 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import Button from '@/components/ui/button'
+import ButtonLink from '@/components/ui/link'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import classNames from 'classnames'
 import { useAuth } from '@/context/AuthContext'
 import useResetOnResize from '@/hooks/useResetOnResize'
 import UserDropdown from '@/components/ui/user-dropdown'
+import Wordmark from '@/components/ui/wordmark'
+import { useI18n } from '@/components/locale-provider'
+import { locales, type Locale } from '@/lib/i18n'
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isShowUserDropdown, setShowUserDropdown] = useState(false)
 
   const router = useRouter()
+  const { locale, t } = useI18n()
   const currentPage = usePathname()
-  const [mounted, setMounted] = useState(false)
+  const isHome = currentPage === '/'
   const toggleMenu = () => {
     setIsMenuOpen((prev) => !prev)
     setShowUserDropdown(false)
@@ -27,11 +31,7 @@ const Navbar = () => {
   }
 
   useResetOnResize(resetStates)
-  const { user, loading } = useAuth()
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
+  const { user } = useAuth()
   const [isAdmin, setIsAdmin] = useState(false)
 
   // Check if user is admin
@@ -52,14 +52,19 @@ const Navbar = () => {
   }, [user])
 
   const navLinks = [
-    { name: 'Portfolio', page: '/portfolio' },
-    { name: 'About', page: '/about' },
-    { name: 'Contact', page: '/contact' }
+    { name: t.nav.portfolio, page: '/portfolio' },
+    { name: t.nav.about, page: '/about' },
+    { name: t.nav.contact, page: '/contact' }
   ]
+
+  const chooseLocale = (next: Locale) => {
+    document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax`
+    router.refresh()
+  }
 
   // Add admin dashboard link for admin users
   const adminNavLinks = isAdmin
-    ? [{ name: 'Dashboard', page: '/admin/dashboard' }, ...navLinks]
+    ? [{ name: t.nav.dashboard, page: '/admin/dashboard' }, ...navLinks]
     : navLinks
 
   const handleLinkClick = () => {
@@ -67,91 +72,141 @@ const Navbar = () => {
     setShowUserDropdown(false)
   }
 
+  const accountRef = useRef<HTMLDivElement>(null)
+  const accountButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!isShowUserDropdown) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setShowUserDropdown(false)
+      accountButtonRef.current?.focus()
+    }
+    const onPointerDown = (e: PointerEvent) => {
+      if (!accountRef.current?.contains(e.target as Node)) {
+        setShowUserDropdown(false)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [isShowUserDropdown])
+
+  const itemClass = classNames(
+    'py-2 text-[15px] underline-offset-[6px]',
+    (!isHome || isMenuOpen) && 'text-primary'
+  )
+
   return (
-    <div className="bg-secondary p-1 relative border-b border-neutral-200 z-50">
-      <nav className="bg-secondary">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            {/* Logo */}
-            <Link href={'/'} className="text-2xl font-bold my-2 text-primary">
-              KG Photography
-            </Link>
+    <header
+      className={classNames(
+        'z-50',
+        isHome ? 'absolute inset-x-0 top-0' : 'relative bg-background',
+        isHome && (isMenuOpen ? 'bg-background text-primary' : 'text-white')
+      )}
+    >
+      <nav
+        aria-label="Main"
+        className="flex items-center justify-between gap-8 px-4 py-5 md:px-10 xl:px-[10%]"
+      >
+        <Wordmark className="text-[17px]" />
 
-            <div
-              onMouseDown={(e) => e.preventDefault()}
+        <div
+          className={classNames(
+            'lg:flex lg:flex-row lg:items-center lg:gap-8',
+            isMenuOpen
+              ? 'absolute left-0 top-full flex w-full flex-col gap-2 bg-background px-5 pb-6 pt-2 text-foreground shadow-lg'
+              : 'hidden'
+          )}
+        >
+          {adminNavLinks.map(({ name, page }) => (
+            <Link
+              key={page}
+              href={page}
+              aria-current={currentPage === page ? 'page' : undefined}
               className={classNames(
-                'lg:flex lg:flex-row lg:space-y-0 justify-end', // Desktop styles
-                isMenuOpen
-                  ? 'absolute top-full left-0 w-full bg-secondary-light flex flex-col pt-2 pb-4 space-y-1 shadow-lg'
-                  : 'hidden' // Mobile toggle
+                itemClass,
+                currentPage === page ? 'underline' : 'hover:underline'
               )}
+              onClick={handleLinkClick}
             >
-              {adminNavLinks.map(({ name, page }) => (
-                <Link
-                  key={page}
-                  href={page}
-                  className={classNames(
-                    'text-lg px-3 py-3 text-center',
-                    currentPage === page
-                      ? 'text-primary-dark underline '
-                      : 'text-primary'
-                  )}
-                  onClick={handleLinkClick}
-                >
-                  {name}
-                </Link>
-              ))}
-              <div className="self-center relative lg:inline-block max-w-sm lg:max-w-fit w-full transition-colors duration-200 ">
-                <Button
-                  onClick={() => {
-                    user
-                      ? setShowUserDropdown(!isShowUserDropdown)
-                      : router.push('/auth')
-                  }}
-                  type="button"
-                  variant="outline"
-                  size="md"
-                  className="w-full lg:w-auto lg:mx-2 lg:px-3"
-                >
-                  {user ? user.displayName : 'Enter'}
-                </Button>
-                {isShowUserDropdown && (
-                  <div className="lg:absolute w-full mx-0 my-2 lg:w-48">
-                    <UserDropdown onClick={handleLinkClick} />
-                  </div>
-                )}
-              </div>
-
-              <Button
-                onClick={() => {
-                  router.push('/book')
-                  handleLinkClick()
-                }}
-                type="button"
-                variant="primary"
-                size="md"
-                className="self-center lg:inline-block max-w-sm lg:max-w-fit w-full transition-colors duration-200"
-              >
-                Book a Session
-              </Button>
-            </div>
-            <Button
-              aria-label="Menu button"
+              {name}
+            </Link>
+          ))}
+          <div ref={accountRef} className="relative">
+            <button
+              ref={accountButtonRef}
               type="button"
-              className="lg:hidden hover:text-neutral-950   text-primary-dark focus:outline-none"
-              onClick={toggleMenu}
-              variant="secondary"
+              aria-expanded={user ? isShowUserDropdown : undefined}
+              aria-controls={user ? 'account-menu' : undefined}
+              className={classNames(itemClass, 'hover:underline')}
+              onClick={() => {
+                if (user) {
+                  setShowUserDropdown(!isShowUserDropdown)
+                } else {
+                  router.push('/auth')
+                  handleLinkClick()
+                }
+              }}
             >
-              {isMenuOpen ? (
-                <X aria-label="close-menu" className="h-6 w-6" />
-              ) : (
-                <Menu aria-label="open-menu" className="h-6 w-6" />
-              )}
-            </Button>
+              {user ? user.displayName || t.nav.account : t.nav.signIn}
+            </button>
+            {isShowUserDropdown && (
+              <div className="my-2 w-full lg:absolute lg:right-0 lg:w-48">
+                <UserDropdown id="account-menu" onClick={handleLinkClick} />
+              </div>
+            )}
+          </div>
+
+          <ButtonLink
+            href="/contact#book"
+            variant="dark"
+            size="sm"
+            className="h-10 px-5 text-[15px]"
+            onClick={handleLinkClick}
+          >
+            {t.nav.book}
+          </ButtonLink>
+          <div
+            role="group"
+            aria-label={t.nav.language}
+            className="flex gap-3 py-2"
+          >
+            {locales.map((code) => (
+              <button
+                key={code}
+                type="button"
+                lang={code}
+                aria-pressed={code === locale}
+                onClick={() => chooseLocale(code)}
+                className={classNames(
+                  'text-[15px] uppercase underline-offset-[6px]',
+                  code === locale ? 'underline' : 'opacity-70 hover:opacity-100'
+                )}
+              >
+                {code}
+              </button>
+            ))}
           </div>
         </div>
+        <button
+          aria-label={isMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
+          aria-expanded={isMenuOpen}
+          type="button"
+          className="lg:hidden"
+          onClick={toggleMenu}
+        >
+          {isMenuOpen ? (
+            <X className="h-6 w-6" />
+          ) : (
+            <Menu className="h-6 w-6" />
+          )}
+        </button>
       </nav>
-    </div>
+    </header>
   )
 }
 

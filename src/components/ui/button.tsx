@@ -25,7 +25,7 @@ const Button: FC<ButtonProps> = ({
   iconPosition = 'left'
 }) => {
   const btnClasses = classNames(
-    'font-medium transition-all duration-300 rounded-full focus:ring-1 focus:ring-offset-2 focus:ring-primary-light inline-flex items-center justify-center text-center',
+    'rounded-full font-medium transition-[transform,background-color,color] duration-300 active:translate-y-px focus-visible:ring-1 focus-visible:ring-offset-2 focus-visible:ring-primary-light inline-flex items-center justify-center text-center',
     {
       // Base variants
       'bg-primary text-secondary-light border border-primary hover:bg-primary-dark active:bg-primary-dark':

@@ -1,75 +1,75 @@
-'use client'
-import { FC } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@/components/ui/link'
+import { contact, heroPhoto } from '@/lib/site'
+import { getT } from '@/lib/locale'
 
-const Hero: FC = () => {
-  //TODO add hero contentful data
-  const router = useRouter()
+const Hero = async () => {
+  const { hero } = await getT()
 
   return (
-    <div className="relative bg-gray-900 h-[600px] flex items-center overflow-hidden">
-      <Image
-        src="/hero_cover.jpg"
-        alt="Stunning hero banner showcasing our photography"
-        fill
-        priority
-        loading="eager"
-        sizes="100vw"
-        className="object-cover brightness-90"
-        onError={(e) => {
-          ;(e.target as HTMLImageElement).style.display = 'none'
-        }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-l from-black/0 via-black/60 to-black/80" />
-
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-white relative z-10">
-        <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 drop-shadow-lg">
-          Capturing Life's
-          <br />
-          <span className="text-primary-light">Precious Moments</span>
-        </h1>
-        <p className="text-xl md:text-2xl mb-8 max-w-2xl mx-auto text-gray-200">
-          Professional photography and videography for weddings, events,
-          portraits, and more.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <button
-            onClick={() => router.push('/portfolio')}
-            className="px-8 py-4 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg shadow-lg transition transform hover:scale-105"
+    <>
+      <section className="relative grid h-svh min-h-[640px] place-items-center overflow-hidden bg-primary px-4 text-center text-white">
+        <Image
+          src={heroPhoto.src}
+          alt={heroPhoto.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[74%_45%] md:object-[62%_45%]"
+        />
+        <div className="absolute inset-0 bg-black/45" />
+        <div className="relative pt-10">
+          <h1 className="mx-auto max-w-[24ch] text-balance text-[clamp(2.5rem,4.4vw,4.25rem)] font-medium leading-[1.08] text-gold-100">
+            {hero.title} {hero.titleEm}
+          </h1>
+          <Link
+            href="#book"
+            variant="cream"
+            size="lg"
+            className="mt-9 h-14 px-12 text-[17px]"
           >
-            View Our Work
-          </button>
-          <button
-            onClick={() => router.push('/book')}
-            className="px-8 py-4 bg-white hover:bg-gray-100 text-gray-900 font-semibold rounded-lg shadow-lg transition transform hover:scale-105"
-          >
-            Book a Session
-          </button>
+            {hero.cta}
+          </Link>
+          <p className="mt-5 text-[15px]">
+            {hero.orMessage}{' '}
+            <a
+              href={contact.whatsappUrl}
+              className="underline underline-offset-4"
+            >
+              WhatsApp
+            </a>
+          </p>
         </div>
-
-        <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-          <div className="text-center">
-            <div className="text-4xl font-bold mb-2">500+</div>
-            <div className="text-sm text-gray-300">Events Covered</div>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl font-bold mb-2">1000+</div>
-            <div className="text-sm text-gray-300">Happy Clients</div>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl font-bold mb-2">10+</div>
-            <div className="text-sm text-gray-300">Years Experience</div>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl font-bold mb-2">24/7</div>
-            <div className="text-sm text-gray-300">Support</div>
-          </div>
+      </section>
+      <div className="grid gap-14 px-4 pt-28 md:px-10 lg:grid-cols-[1.2fr_1fr] lg:gap-20 xl:px-[10%]">
+        <div>
+          <Image
+            src="/brand/klidfilm-logo.webp"
+            alt=""
+            width={56}
+            height={56}
+            className="rounded-full"
+          />
+          <p className="mt-7 max-w-[20ch] font-serif text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.1] text-primary">
+            {hero.note}
+          </p>
+          <p translate="no" className="mt-6 font-serif text-xl text-accent-dark">
+            Klidjon Gozhina
+          </p>
         </div>
+        <dl className="grid content-start gap-8 bg-secondary-warm p-8 md:p-10">
+          {hero.facts.map(({ top, bottom }) => (
+            <div key={top}>
+              <dt className="text-[15px] text-accent-dark">{bottom}</dt>
+              <dd className="font-serif text-3xl leading-tight text-primary">
+                {top}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    </div>
+    </>
   )
 }
+
 export default Hero

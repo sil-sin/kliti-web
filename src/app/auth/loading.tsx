@@ -1,4 +1,3 @@
-// src/app/auth/loading.tsx
 export default function Loading() {
-  return <div>Loading auth page...</div>
+  return <p role="status" className="min-h-[60svh] px-4 py-32 text-center">Loading…</p>
 }
