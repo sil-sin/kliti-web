@@ -10,7 +10,7 @@ export const contact = {
 export type Photo = { src: string; alt: string; width: number; height: number }
 
 const photo = {
-  windmill: { src: '/hero_cover.jpg', alt: 'Couple in white embracing beside an old windmill at golden hour', width: 4367, height: 3275 },
+  windmill: { src: '/hero_cover.jpg', alt: 'Couple in white embracing beside an old windmill at golden hour', width: 2560, height: 1920 },
   fatherDance: { src: '/portfolio/father-daughter-dance.jpg', alt: 'Bride dancing with her father under pink light and sparklers', width: 556, height: 647 },
   firstDance: { src: '/portfolio/first-dance-fog.jpg', alt: 'First dance in low fog under warm orange light', width: 556, height: 647 },
   cake: { src: '/portfolio/cake-at-night.jpg', alt: 'Bride blowing out candles on a tall white cake at night', width: 556, height: 647 },
