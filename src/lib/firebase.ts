@@ -1,19 +1,16 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import { getFunctions } from 'firebase/functions'
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: 'AIzaSyByDXkQT9XsY6vi2zaAZDqLgJpaVFz3ZpY',
-  authDomain: 'kliti-web.firebaseapp.com',
-  projectId: 'kliti-web',
-  storageBucket: 'kliti-web.firebasestorage.app',
-  messagingSenderId: '570247712189',
-  appId: '1:570247712189:web:312acd44689823832796d4'
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
 }
 
-// Initialize Firebase
 export const app = initializeApp(firebaseConfig)
 export const auth = getAuth(app)
+export const functions = getFunctions(app, 'europe-west8')

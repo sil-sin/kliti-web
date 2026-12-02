@@ -19,8 +19,8 @@ import {
   User
 } from 'firebase/auth'
 import { auth } from '@/lib/firebase'
-import { collection, addDoc, getFirestore } from 'firebase/firestore'
-import { app } from '@/lib/firebase'
+import { clearSession, createSession } from '@/app/actions/session'
+import { ensureUserRecord } from '@/app/actions/users'
 
 type AuthContextType = {
   user: User | null
@@ -66,23 +66,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         password
       )
-      const token = await userCredential.user.getIdToken()
-
-      // Set the session cookie without HttpOnly flag so client-side JS can access it
-      document.cookie = `session=${token}; path=/; Secure`
-
-      // Set a separate auth state cookie
-      document.cookie = `auth-state=true; path=/; Secure`
+      await createSession(await userCredential.user.getIdToken())
+      await ensureUserRecord({})
 
       return { success: true }
     } catch (error) {
+      await signOut(auth).catch(() => {})
+      await clearSession().catch(() => {})
       return { success: false, error: (error as Error).message }
     }
   }
 
   const logout = async () => {
+    await clearSession()
     await signOut(auth)
-    document.cookie = 'session=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT'
   }
 
   const signup = async (
@@ -112,51 +109,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error('Failed to send email verification:', verificationError)
       }
 
-      // Save user data to Firestore
       try {
-        const db = getFirestore(app)
-        await addDoc(collection(db, 'users'), {
-          uid: userCredential.user.uid,
-          name: name,
-          displayName: name,
-          email: email,
-          phone: phone || '',
-          registrationDate: new Date().toISOString(),
-          createdAt: new Date().toISOString(),
-          isLinked: false,
-          isPaid: false,
-          emailVerified: false,
-          isAdmin: false
-        })
-      } catch (firestoreError) {
-        console.error('Failed to save user data:', firestoreError)
+        await createSession(await userCredential.user.getIdToken())
+      } catch (sessionError) {
+        await signOut(auth).catch(() => {})
+        throw sessionError
       }
 
-      // Notify admin of new registration
-      try {
-        const db = getFirestore(app)
-        const adminEmail =
-          process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'silviberat@gmail.com'
-        const linkMediaUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/admin/link-media?userId=${userCredential.user.uid}`
-
-        await addDoc(collection(db, 'sil-mail'), {
-          to: adminEmail,
-          message: {
-            subject: `New User Registration: ${name}`,
-            html: `
-              <h2>New User Registered</h2>
-              <p><strong>Name:</strong> ${name}</p>
-              <p><strong>Email:</strong> ${email}</p>
-              <p><strong>User ID:</strong> ${userCredential.user.uid}</p>
-              <p><strong>Registration Date:</strong> ${new Date().toLocaleString()}</p>
-              <br>
-              <p><a href="${linkMediaUrl}" style="background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Link Media for this User</a></p>
-            `
-          }
-        })
-      } catch (notificationError) {
-        console.error('Failed to notify admin:', notificationError)
-      }
+      await ensureUserRecord({ name, phone })
 
       return {
         uid: userCredential.user.uid,
@@ -165,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         success: true
       }
     } catch (error) {
+      await clearSession().catch(() => {})
       return {
         email: null,
         error: (error as Error).message,
@@ -177,10 +138,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const provider = new GoogleAuthProvider()
       const result = await signInWithPopup(auth, provider)
-      const token = await result.user.getIdToken()
-      document.cookie = `session=${token}; path=/; Secure; HttpOnly`
+      await createSession(await result.user.getIdToken())
+      await ensureUserRecord({})
       return { user: result.user }
     } catch (error) {
+      await signOut(auth).catch(() => {})
+      await clearSession().catch(() => {})
       return { error: (error as Error).message }
     }
   }

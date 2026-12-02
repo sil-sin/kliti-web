@@ -1,19 +1,36 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import LoginForm from '@/components/authentication-ui/login/login-form'
 import SignUpForm from '@/components/authentication-ui/signup/signup-form'
 import { useAuth } from '@/context/AuthContext'
-import { redirect } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+import { signOut } from 'firebase/auth'
+import { auth } from '@/lib/firebase'
+import { createSession } from '@/app/actions/session'
 import Button from '@/components/ui/button'
 import GoogleButton from '@/components/authentication-ui/google/google-button'
 
 const AuthPage = () => {
   const { user, loading, signInWithGoogle } = useAuth()
   const [isLogin, setIsLogin] = useState(true)
+  const router = useRouter()
+  const syncedUid = useRef<string | undefined>(undefined)
 
-  if (loading) return null
-  if (user) redirect('/auth/profile')
+  useEffect(() => {
+    if (!user || syncedUid.current === user.uid) return
+    syncedUid.current = user.uid
+    user
+      .getIdToken(true)
+      .then(createSession)
+      .then(() => router.replace('/auth/profile'))
+      .catch(() => {
+        syncedUid.current = undefined
+        return signOut(auth)
+      })
+  }, [user, router])
+
+  if (loading || user) return null
 
   return (
     <AnimatePresence mode="wait">

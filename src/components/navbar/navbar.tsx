@@ -40,7 +40,7 @@ const Navbar = () => {
       if (user) {
         try {
           const token = await user.getIdTokenResult()
-          setIsAdmin(token.claims.admin === true)
+          setIsAdmin(token.claims.role === 'admin')
         } catch (error) {
           console.error('Error checking admin status:', error)
         }
