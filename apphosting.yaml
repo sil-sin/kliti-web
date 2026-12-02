@@ -1,0 +1,38 @@
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+
+env:
+  - variable: DEFAULT_FROM
+    value: silviberat@gmail.com
+  - variable: ADMIN_EMAIL
+    value: silviberat@gmail.com
+  - variable: CLOUDINARY_CLOUD_NAME
+    value: demurgyrm
+  - variable: NEXT_PUBLIC_APP_URL
+    value: http://localhost:3000
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: PHOTOGRAPHER_ID
+    value: klid-film
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyByDXkQT9XsY6vi2zaAZDqLgJpaVFz3ZpY
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: kliti-web.firebaseapp.com
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: kliti-web
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: kliti-web.firebasestorage.app
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "570247712189"
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: 1:570247712189:web:312acd44689823832796d4
+    availability: [BUILD, RUNTIME]
+  - variable: SMTP_CONNECTION_URI
+    secret: SMTP_CONNECTION_URI

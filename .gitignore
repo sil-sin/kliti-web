@@ -31,8 +31,8 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
-.env*
 !.env.example
+.env*
 
 # Firebase service account (SENSITIVE - never commit!)
 service-account.json
@@ -47,3 +47,14 @@ next-env.d.ts
 
 #workspace
 *.idea
+/functions/node_modules
+/functions/lib
+firestore-debug.log
+firebase-debug.log
+
+# ai
+.remember/
+.claude/
+AGENTS.md
+CLAUDE.md
+docs/superpowers/
