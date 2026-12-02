@@ -3,43 +3,21 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { useRouter } from 'next/navigation'
-import Image from 'next/image'
-import { getImagesInFolder } from '@/app/actions/cloudinary-actions'
+import Link from 'next/link'
 import { sendEmailVerification } from 'firebase/auth'
+import { useI18n } from '@/components/locale-provider'
 
 export default function Profile() {
   const { user, logout } = useAuth()
   const router = useRouter()
+  const { t } = useI18n()
 
-  const [megaFiles, setMegaFiles] = useState<any[]>([])
-  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [emailSent, setEmailSent] = useState(false)
 
-  const fetchFiles = async () => {
-    setLoading(true)
-    setError(null)
-    if (!user) return
-    try {
-      const res = await getImagesInFolder(user.uid)
-      setMegaFiles(res)
-    } catch (e: any) {
-      setError(e.message || 'Failed to load files')
-      setMegaFiles([])
-    }
-    setLoading(false)
-  }
-
   useEffect(() => {
-    if (!user) {
-      router.push('/auth')
-      return
-    }
-    // Only fetch files if email is verified
-    if (user.emailVerified) {
-      fetchFiles()
-    }
-  }, [user])
+    if (!user) router.push('/auth')
+  }, [user, router])
 
   const handleResendVerification = async () => {
     if (!user) return
@@ -104,46 +82,9 @@ export default function Profile() {
         </div>
       )}
 
-      {loading ? (
-        <div className="text-center py-12">
-          <p className="text-lg text-gray-600">Loading your media...</p>
-        </div>
-      ) : megaFiles && megaFiles.length > 0 ? (
-        <>
-          <div className="mb-4 text-gray-600">
-            <p>{megaFiles.length} photos available</p>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {megaFiles.map((file) => (
-              <div
-                key={file.public_id}
-                className="relative group cursor-pointer overflow-hidden rounded-lg shadow-md hover:shadow-xl transition"
-              >
-                <Image
-                  src={`/api/image/${file.public_id}`}
-                  alt={file.name || file.public_id}
-                  width={400}
-                  height={400}
-                  className="object-cover w-full h-64"
-                  onError={(e) => {
-                    console.error(`Failed to load image: ${file.public_id}`)
-                    ;(e.target as HTMLImageElement).src = '/placeholder.jpg'
-                  }}
-                />
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition" />
-              </div>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
-          <p className="text-lg text-gray-600 mb-2">No media available yet</p>
-          <p className="text-sm text-gray-500">
-            Your photographer will upload your photos soon. You'll be notified
-            via email when they're ready.
-          </p>
-        </div>
-      )}
+      <Link href="/gallery" className="underline underline-offset-4">
+        {t.gallery.profileLink}
+      </Link>
     </div>
   )
 }
