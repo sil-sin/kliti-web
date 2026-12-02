@@ -1,20 +1,10 @@
-export interface UserData {
+export interface UserRecord {
   uid: string
+  photographerId: string
   name: string
-  lastName?: string
   email: string
-  phone?: string
-  address?: string
-  instagram?: string
-  facebook?: string
-  registrationDate: string
-  isLinked: boolean // Linked to Mega folder
-  isPaid: boolean
-  paymentMethod?: 'cash' | 'paypal' | 'card' | null
-  orderType?: 'digital' | 'printed' | 'cd' | 'combo' | null
-  orderStatus?: 'pending' | 'ready' | 'sent' | null
-  emailVerified: boolean
-  isAdmin?: boolean
+  phone: string
+  createdAt: string
 }
 
 export interface EmailChangeRequest {
@@ -26,18 +16,6 @@ export interface EmailChangeRequest {
   createdAt: string
   processedAt?: string
   processedBy?: string
-}
-
-export interface OrderData {
-  orderId: string
-  userId: string
-  selectedMedia: string[] // public_ids from Cloudinary
-  orderType: 'digital' | 'printed' | 'cd' | 'combo'
-  paymentMethod: 'cash' | 'paypal' | 'card'
-  isPaid: boolean
-  status: 'pending' | 'processing' | 'ready' | 'sent' | 'completed'
-  createdAt: string
-  updatedAt: string
 }
 
 export interface MediaLinkJob {

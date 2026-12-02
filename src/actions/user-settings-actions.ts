@@ -1,14 +1,8 @@
 'use server'
 
-import {
-  getFirestore,
-  doc,
-  updateDoc,
-  addDoc,
-  collection,
-  deleteDoc
-} from 'firebase/firestore'
-import { app } from '@/lib/firebase'
+import { adminAuth, adminDb } from '@/lib/firebase-admin'
+import { escapeHtml, sendMail } from '@/lib/mail'
+import { requireUser } from '@/lib/session'
 
 interface UserProfileData {
   name: string
@@ -19,21 +13,21 @@ interface UserProfileData {
   facebook?: string
 }
 
-export async function updateUserProfile(userId: string, data: UserProfileData) {
+export async function updateUserProfile(data: UserProfileData) {
+  const { uid } = await requireUser()
   try {
-    const db = getFirestore(app)
-    const userDoc = doc(db, 'users', userId)
-
-    await updateDoc(userDoc, {
-      name: data.name,
-      lastName: data.lastName || '',
-      displayName: `${data.name} ${data.lastName || ''}`.trim(),
-      phone: data.phone,
-      address: data.address || '',
-      instagram: data.instagram || '',
-      facebook: data.facebook || '',
-      updatedAt: new Date().toISOString()
-    })
+    await adminDb()
+      .doc(`users/${uid}`)
+      .update({
+        name: data.name,
+        lastName: data.lastName || '',
+        displayName: `${data.name} ${data.lastName || ''}`.trim(),
+        phone: data.phone,
+        address: data.address || '',
+        instagram: data.instagram || '',
+        facebook: data.facebook || '',
+        updatedAt: new Date().toISOString()
+      })
 
     return { success: true }
   } catch (error) {
@@ -42,41 +36,33 @@ export async function updateUserProfile(userId: string, data: UserProfileData) {
   }
 }
 
-export async function requestEmailChange(
-  userId: string,
-  currentEmail: string,
-  newEmail: string
-) {
+export async function requestEmailChange(newEmail: string) {
+  const { uid, email: currentEmail } = await requireUser()
   try {
-    const db = getFirestore(app)
-
-    // Create email change request for admin
-    await addDoc(collection(db, 'email-change-requests'), {
-      userId,
+    await adminDb().collection('email-change-requests').add({
+      userId: uid,
       currentEmail,
       newEmail,
       status: 'pending',
       createdAt: new Date().toISOString()
     })
 
-    // Send notification to admin
-    const adminEmail =
-      process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'silviberat@gmail.com'
-    await addDoc(collection(db, 'sil-mail'), {
-      to: adminEmail,
-      message: {
-        subject: `Email Change Request from ${currentEmail}`,
+    await sendMail(
+      process.env.ADMIN_EMAIL,
+      `Email Change Request from ${currentEmail}`,
+      {
+        text: `User ID: ${uid}\nCurrent Email: ${currentEmail}\nRequested New Email: ${newEmail}\nDate: ${new Date().toLocaleString()}\n\nPlease review and approve/reject this request in the admin dashboard.`,
         html: `
           <h2>Email Change Request</h2>
-          <p><strong>User ID:</strong> ${userId}</p>
-          <p><strong>Current Email:</strong> ${currentEmail}</p>
-          <p><strong>Requested New Email:</strong> ${newEmail}</p>
+          <p><strong>User ID:</strong> ${escapeHtml(uid)}</p>
+          <p><strong>Current Email:</strong> ${escapeHtml(currentEmail)}</p>
+          <p><strong>Requested New Email:</strong> ${escapeHtml(newEmail)}</p>
           <p><strong>Date:</strong> ${new Date().toLocaleString()}</p>
           <br>
           <p>Please review and approve/reject this request in the admin dashboard.</p>
         `
       }
-    })
+    )
 
     return { success: true }
   } catch (error) {
@@ -85,33 +71,25 @@ export async function requestEmailChange(
   }
 }
 
-export async function deleteUserAccount(userId: string) {
+export async function deleteUserAccount() {
+  const { uid } = await requireUser()
   try {
-    const db = getFirestore(app)
+    await adminDb().doc(`users/${uid}`).delete()
+    await adminAuth().deleteUser(uid)
 
-    // Delete user document from Firestore
-    const userDoc = doc(db, 'users', userId)
-    await deleteDoc(userDoc)
-
-    // Notify admin
-    const adminEmail =
-      process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'silviberat@gmail.com'
-    await addDoc(collection(db, 'sil-mail'), {
-      to: adminEmail,
-      message: {
-        subject: `User Account Deleted: ${userId}`,
+    try {
+      await sendMail(process.env.ADMIN_EMAIL, `User Account Deleted: ${uid}`, {
+        text: `User ID: ${uid}\nDate: ${new Date().toLocaleString()}\nThis user has deleted their account. Please remove associated media from storage.`,
         html: `
-          <h2>User Account Deleted</h2>
-          <p><strong>User ID:</strong> ${userId}</p>
-          <p><strong>Date:</strong> ${new Date().toLocaleString()}</p>
-          <p>This user has deleted their account. Please remove associated media from storage.</p>
-        `
-      }
-    })
-
-    // TODO: Delete from Firebase Auth (requires admin SDK)
-    // TODO: Delete associated media from Cloudinary
-    // TODO: Delete associated data from Mega
+            <h2>User Account Deleted</h2>
+            <p><strong>User ID:</strong> ${uid}</p>
+            <p><strong>Date:</strong> ${new Date().toLocaleString()}</p>
+            <p>This user has deleted their account. Please remove associated media from storage.</p>
+          `
+      })
+    } catch (error) {
+      console.error('Admin notification failed:', error)
+    }
 
     return { success: true }
   } catch (error) {

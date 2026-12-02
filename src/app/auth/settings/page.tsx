@@ -95,7 +95,7 @@ export default function SettingsPage() {
     setMessage(null)
 
     try {
-      await updateUserProfile(user!.uid, data)
+      await updateUserProfile(data)
       setMessage({ type: 'success', text: 'Profile updated successfully!' })
     } catch (error: any) {
       setMessage({
@@ -112,7 +112,7 @@ export default function SettingsPage() {
 
     setLoading(true)
     try {
-      await requestEmailChange(user.uid, user.email!, data.newEmail)
+      await requestEmailChange(data.newEmail)
       setMessage({
         type: 'success',
         text: 'Email change request sent to admin for approval'
@@ -133,7 +133,7 @@ export default function SettingsPage() {
 
     setLoading(true)
     try {
-      await deleteUserAccount(user.uid)
+      await deleteUserAccount()
       await logout()
       router.push('/')
     } catch (error: any) {
