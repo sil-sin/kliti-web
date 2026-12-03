@@ -1,8 +1,12 @@
-import { getApps, initializeApp } from 'firebase-admin/app'
+import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 
-const adminApp = () => getApps()[0] ?? initializeApp({ projectId: 'kliti-web' })
+// Vercel has no Google default credentials, so it gets the service account key as JSON
+const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
+const adminApp = () =>
+  getApps()[0] ??
+  initializeApp({ projectId: 'kliti-web', credential: serviceAccount ? cert(JSON.parse(serviceAccount)) : undefined })
 
 export const adminDb = () => getFirestore(adminApp())
 export const adminAuth = () => getAuth(adminApp())
