@@ -42,7 +42,7 @@ const orderLabel = (t: Dictionary['admin'], order: Order | null) => {
 }
 
 const actionClass =
-  'rounded-full border border-primary px-4 py-2 text-[15px] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100 disabled:opacity-60'
+  'whitespace-nowrap rounded-full border border-primary px-4 py-2 text-[15px] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100 disabled:opacity-60'
 
 const ClientRow = ({
   user,

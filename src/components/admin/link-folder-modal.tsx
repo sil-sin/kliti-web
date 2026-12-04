@@ -81,7 +81,7 @@ const LinkFolderModal = ({
         type="button"
         onClick={open}
         aria-label={t.admin.linkFolderFor.replace('{name}', clientName)}
-        className="rounded-full bg-primary px-4 py-2 text-[15px] text-white transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100"
+        className="whitespace-nowrap rounded-full bg-primary px-4 py-2 text-[15px] text-white transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100"
       >
         {t.admin.linkFolder}
       </button>
