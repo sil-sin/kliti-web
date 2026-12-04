@@ -35,8 +35,9 @@ type Props = {
   action?: (photo: LightboxPhoto) => ReactNode
 }
 
-const EASE = [0.2, 0.7, 0.2, 1] as const
+const EASE = [0.23, 1, 0.32, 1] as const
 const SWIPE = 80
+const FLICK = 110
 const iconButton =
   'flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100'
 
@@ -53,25 +54,37 @@ const box = ({ width, height }: LightboxPhoto) => ({
   aspectRatio: `${width} / ${height}`
 })
 
-// Transform that puts the centred photo exactly over its thumbnail; a plain fade when the thumbnail is off screen
+// Full transform strings, not x/y/scale: those run on the main thread before Motion 14.2,
+// and the grow plays while the large image loads. Every string has the same shape so it interpolates.
+const transform = (x: number, y: number, scale: number) =>
+  `translate(${x}px, ${y}px) scale(${scale})`
+
+// Puts the centred photo exactly over its thumbnail; a plain fade when the thumbnail is off screen
 const toThumbnail = (group: string, photo: LightboxPhoto) => {
   const rect = document
     .querySelector(`[data-lightbox="${group}-${photo.id}"]`)
     ?.getBoundingClientRect()
   if (!rect || rect.bottom < 0 || rect.top > window.innerHeight)
-    return { opacity: 0, scale: 0.95 }
+    return { opacity: 0, transform: transform(0, 0, 0.95) }
   return {
-    x: rect.left + rect.width / 2 - window.innerWidth / 2,
-    y: rect.top + rect.height / 2 - window.innerHeight / 2,
-    scale: rect.width / fitWidth(photo),
-    opacity: 1
+    opacity: 1,
+    transform: transform(
+      rect.left + rect.width / 2 - window.innerWidth / 2,
+      rect.top + rect.height / 2 - window.innerHeight / 2,
+      rect.width / fitWidth(photo)
+    )
   }
 }
 
+// Direction 0 (keyboard, reduced motion) swaps the photo instantly
 const slide = {
-  enter: (direction: number) => ({ x: direction * 120, opacity: 0 }),
+  enter: (direction: number) =>
+    direction ? { x: direction * 120, opacity: 0 } : { x: 0, opacity: 1 },
   center: { x: 0, opacity: 1 },
-  exit: (direction: number) => ({ x: direction * -120, opacity: 0 })
+  exit: (direction: number) =>
+    direction
+      ? { x: direction * -120, opacity: 0 }
+      : { opacity: 0, transition: { duration: 0 } }
 }
 
 const Lightbox = ({
@@ -107,10 +120,10 @@ const Lightbox = ({
     }
   }, [open])
 
-  const go = (step: number) => {
+  const go = (step: number, animate = true) => {
     const next = current + step
     if (next < 0 || next >= photos.length) return
-    setDirection(step)
+    setDirection(animate && !still ? step : 0)
     onIndexChange(next)
   }
 
@@ -124,8 +137,8 @@ const Lightbox = ({
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') close()
-    else if (event.key === 'ArrowLeft') go(-1)
-    else if (event.key === 'ArrowRight') go(1)
+    else if (event.key === 'ArrowLeft') go(-1, false)
+    else if (event.key === 'ArrowRight') go(1, false)
     else if (event.key === 'Tab') {
       const focusable = dialog.current?.querySelectorAll<HTMLElement>(
         'button:not([disabled]), a[href]'
@@ -141,8 +154,8 @@ const Lightbox = ({
   }
 
   const onDragEnd = (_: unknown, { offset, velocity }: PanInfo) => {
-    if (offset.x < -SWIPE || velocity.x < -500) go(1)
-    else if (offset.x > SWIPE || velocity.x > 500) go(-1)
+    if (offset.x < -SWIPE || (velocity.x < -FLICK && offset.x < 0)) go(1)
+    else if (offset.x > SWIPE || (velocity.x > FLICK && offset.x > 0)) go(-1)
   }
 
   const image = (item: LightboxPhoto, preload = false) => (
@@ -169,32 +182,36 @@ const Lightbox = ({
           tabIndex={-1}
           aria-label={t.lightbox.dialog}
           onKeyDown={onKeyDown}
-          className="fixed inset-0 z-50 text-white outline-none backdrop-blur-sm"
-          initial={{ backgroundColor: 'rgba(0,0,0,0)' }}
-          animate={{ backgroundColor: 'rgba(0,0,0,0.9)' }}
-          exit={{ backgroundColor: 'rgba(0,0,0,0)' }}
-          transition={{ duration: still ? 0 : 0.3 }}
+          className="fixed inset-0 z-50 text-white outline-none"
         >
           <motion.div
+            aria-hidden
+            className="absolute inset-0 bg-black/90"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+          />
+          <motion.div
             className="absolute inset-0"
-            initial={still ? false : toThumbnail(group, photo)}
-            animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
-            exit={
-              still
-                ? { opacity: 0, transition: { duration: 0 } }
-                : toThumbnail(group, photo)
-            }
-            transition={{ duration: 0.35, ease: EASE }}
+            initial={still ? { opacity: 0 } : toThumbnail(group, photo)}
+            animate={{ opacity: 1, transform: transform(0, 0, 1) }}
+            exit={still ? { opacity: 0 } : toThumbnail(group, photo)}
+            transition={{ duration: still ? 0.2 : 0.35, ease: EASE }}
           >
             <AnimatePresence initial={false} custom={direction}>
               <motion.div
                 key={photo.id}
                 custom={direction}
                 variants={slide}
-                initial={still ? false : 'enter'}
+                initial="enter"
                 animate="center"
-                exit={still ? undefined : 'exit'}
-                transition={{ duration: 0.3, ease: EASE }}
+                exit="exit"
+                // a spring keeps the finger's speed after a swipe
+                transition={{
+                  x: { type: 'spring', duration: 0.5, bounce: 0 },
+                  opacity: { duration: 0.2 }
+                }}
                 drag={photos.length > 1 ? 'x' : false}
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.6}

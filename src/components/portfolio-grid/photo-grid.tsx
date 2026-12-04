@@ -14,7 +14,7 @@ const PhotoGrid = ({ slug, photos }: { slug: string; photos: Photo[] }) => {
   return (
     <>
       <div className="columns-2 gap-4 md:columns-3 lg:columns-4">
-        {items.map(({ id, src, alt, width, height }, i) => (
+        {items.map(({ id, src, alt, width, height, blur }, i) => (
           <button
             key={id}
             type="button"
@@ -27,10 +27,12 @@ const PhotoGrid = ({ slug, photos }: { slug: string; photos: Photo[] }) => {
             <Image
               src={src}
               alt=""
+              placeholder="blur"
+              blurDataURL={blur}
               width={width}
               height={height}
               sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-              className="h-auto w-full transition-transform duration-700 group-hover:scale-[1.03]"
+              className="h-auto w-full transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
             />
           </button>
         ))}

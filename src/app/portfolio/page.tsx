@@ -32,12 +32,13 @@ export default async function PortfolioPage({
         photo={introPhotos.portfolio}
       />
       <div className="px-4 pb-24 pt-16">
-        <CategoryTabs tabs={tabs} label={t.portfolio.filter} />
-        {selected.length ? (
-          <PortfolioGrid groups={selected} />
-        ) : (
-          <p className="text-neutral-600">{t.portfolio.empty}</p>
-        )}
+        <CategoryTabs tabs={tabs} label={t.portfolio.filter}>
+          {selected.length ? (
+            <PortfolioGrid groups={selected} />
+          ) : (
+            <p className="text-neutral-600">{t.portfolio.empty}</p>
+          )}
+        </CategoryTabs>
       </div>
     </main>
   )

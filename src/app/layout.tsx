@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Jost } from 'next/font/google'
-import { ReactNode } from 'react'
+import { ReactNode, Suspense } from 'react'
 
 import './globals.css'
 
 import Footer from '@/components/footer/footer'
 import { LocaleProvider } from '@/components/locale-provider'
 import Navbar from '@/components/navbar/navbar'
-import { ShutterProvider } from '@/components/ui/shutter'
+import RouteProgress from '@/components/ui/route-progress'
 import { AuthProvider } from '@/context/AuthContext'
 import { getDictionary } from '@/lib/i18n'
 import { getLocale, getT } from '@/lib/locale'
@@ -47,11 +47,13 @@ export default async function RootLayout({
       >
         <LocaleProvider locale={locale} t={t}>
           <AuthProvider>
-            <ShutterProvider>
-              <Navbar />
-              {children}
-              <Footer />
-            </ShutterProvider>
+            {/* reads the search params, which needs its own boundary */}
+            <Suspense>
+              <RouteProgress />
+            </Suspense>
+            <Navbar />
+            {children}
+            <Footer />
           </AuthProvider>
         </LocaleProvider>
       </body>

@@ -16,6 +16,8 @@ const PageIntro = ({ title, text, action, photo }: PageIntroProps) => (
     <div className="relative h-[34svh] overflow-hidden bg-primary lg:order-2 lg:h-[72svh]">
       <Image
         src={photo.src}
+        placeholder="blur"
+        blurDataURL={photo.blur}
         alt={photo.alt}
         fill
         priority

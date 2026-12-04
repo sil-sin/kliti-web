@@ -17,7 +17,7 @@ const DroneLoader = () => {
   return (
     <div
       role="status"
-      className="flex min-h-[60svh] items-center justify-center text-primary"
+      className="slow-load flex min-h-[60svh] items-center justify-center text-primary"
     >
       <span className="sr-only">{t.loading}</span>
       <motion.svg

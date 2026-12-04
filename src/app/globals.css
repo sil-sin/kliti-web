@@ -42,6 +42,46 @@ body {
   }
 }
 
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+/* Thin line during page changes; the delay keeps it hidden on fast ones */
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 2px;
+  background: theme('colors.gold.300');
+  transform-origin: left;
+  animation:
+    appear 0.2s 150ms both,
+    progress 10s 150ms cubic-bezier(0.1, 0.6, 0.2, 1) both;
+}
+
+/* The drone only shows when loading is slow */
+.slow-load {
+  animation: appear 0.3s 600ms both;
+}
+
 @keyframes drift {
   from {
     transform: scale(1.08);
@@ -54,7 +94,7 @@ body {
   }
 
   .page-enter {
-    animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation: settle 0.25s cubic-bezier(0.23, 1, 0.32, 1) backwards;
   }
 
   .hero-first .hero-media {
@@ -72,6 +112,20 @@ body {
       animation-range: entry 0% entry 70%;
     }
   }
+
+  /* A new album: the first photos settle in a short wave, the rest are already in place */
+  .album-enter [data-lightbox]:nth-child(-n + 8) {
+    animation: settle 0.4s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    animation-timeline: auto;
+    animation-range: normal;
+  }
+  .album-enter [data-lightbox]:nth-child(2) { animation-delay: 40ms; }
+  .album-enter [data-lightbox]:nth-child(3) { animation-delay: 80ms; }
+  .album-enter [data-lightbox]:nth-child(4) { animation-delay: 120ms; }
+  .album-enter [data-lightbox]:nth-child(5) { animation-delay: 160ms; }
+  .album-enter [data-lightbox]:nth-child(6) { animation-delay: 200ms; }
+  .album-enter [data-lightbox]:nth-child(7) { animation-delay: 240ms; }
+  .album-enter [data-lightbox]:nth-child(8) { animation-delay: 280ms; }
 }
 
 h1,

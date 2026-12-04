@@ -44,6 +44,8 @@ const AlbumStrip = async () => {
           >
             <Image
               src={photo.src}
+              placeholder="blur"
+              blurDataURL={photo.blur}
               alt={photo.alt}
               fill
               sizes={
@@ -51,7 +53,7 @@ const AlbumStrip = async () => {
                   ? '(min-width: 1024px) 50vw, 100vw'
                   : '(min-width: 1024px) 25vw, 50vw'
               }
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+              className="object-cover transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.02]"
             />
           </div>
         ))}

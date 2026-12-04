@@ -13,6 +13,8 @@ const Hero = async () => {
       <div className="hero-media absolute inset-0">
         <Image
           src={heroPhoto.src}
+          placeholder="blur"
+          blurDataURL={heroPhoto.blur}
           alt={heroPhoto.alt}
           fill
           priority
