@@ -1,13 +1,20 @@
-import NextLink from 'next/link'
 import classNames from 'classnames'
+import NextLink from 'next/link'
 
 const Wordmark = ({ className }: { className?: string }) => (
   <NextLink
     href="/"
     aria-label="Klid Film, home"
-    className={classNames('inline-flex items-center gap-2.5 tracking-[0.14em]', className)}
+    className={classNames(
+      'inline-flex items-center gap-2.5 tracking-[0.14em]',
+      className
+    )}
   >
-    <svg viewBox="0 0 40 40" className="h-[1.15em] w-[1.15em]" aria-hidden="true">
+    <svg
+      viewBox="0 0 40 40"
+      className="h-[1.15em] w-[1.15em]"
+      aria-hidden="true"
+    >
       <path
         fill="currentColor"
         fillRule="evenodd"

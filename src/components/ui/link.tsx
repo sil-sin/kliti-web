@@ -1,6 +1,6 @@
-import React from 'react'
-import NextLink from 'next/link'
 import classNames from 'classnames'
+import NextLink from 'next/link'
+import React from 'react'
 
 interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   href: string
@@ -28,11 +28,15 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
       'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[transform,background-color,color] duration-200 active:translate-y-px'
 
     const variantStyles = {
-      default: 'border-[1.5px] border-accent bg-accent text-white hover:border-primary hover:bg-primary',
-      outline: 'border-[1.5px] border-primary text-primary hover:bg-secondary-dark',
-      light: 'border-[1.5px] border-white bg-white text-primary hover:bg-secondary',
+      default:
+        'border-[1.5px] border-accent bg-accent text-white hover:border-primary hover:bg-primary',
+      outline:
+        'border-[1.5px] border-primary text-primary hover:bg-secondary-dark',
+      light:
+        'border-[1.5px] border-white bg-white text-primary hover:bg-secondary',
       dark: 'border-[1.5px] border-primary bg-primary text-white hover:border-primary-light hover:bg-primary-light',
-      cream: 'border-[1.5px] border-gold-100 bg-gold-100 text-primary hover:border-gold-300 hover:bg-gold-300',
+      cream:
+        'border-[1.5px] border-gold-100 bg-gold-100 text-primary hover:border-gold-300 hover:bg-gold-300',
       link: 'text-accent underline-offset-4 hover:underline'
     }
 

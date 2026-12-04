@@ -1,6 +1,7 @@
 import Image from 'next/image'
-import Link from '@/components/ui/link'
+
 import FilmBand from '@/components/ui/film-band'
+import Link from '@/components/ui/link'
 import type { Photo } from '@/lib/site'
 
 type PageIntroProps = {
@@ -25,12 +26,8 @@ const PageIntro = ({ title, text, action, photo }: PageIntroProps) => (
     <div className="flex flex-col bg-secondary lg:order-1">
       <FilmBand className="h-10 py-3 lg:h-14 lg:py-4" />
       <div className="flex flex-1 flex-col justify-center px-6 py-12 md:px-12">
-        <h1 className="max-w-[18ch] text-balance text-h font-light">
-          {title}
-        </h1>
-        <p className="mt-6 max-w-[40ch]">
-          {text}
-        </p>
+        <h1 className="max-w-[18ch] text-balance text-h font-light">{title}</h1>
+        <p className="mt-6 max-w-[40ch]">{text}</p>
         <Link
           href={action.href}
           external={action.external}

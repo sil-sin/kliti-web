@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+
 import { adminAuth } from '@/lib/firebase-admin'
 
 export type Session = {

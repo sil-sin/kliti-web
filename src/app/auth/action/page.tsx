@@ -1,28 +1,22 @@
 'use client'
-import { FC, useEffect, useState } from 'react'
 import { applyActionCode } from 'firebase/auth'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { FC, useEffect, useState } from 'react'
+
 import { auth } from '@/lib/firebase'
 
 const VerifyEmail: FC = () => {
   const router = useRouter()
   const [verified, setVerified] = useState(false)
-  const [error, setError] = useState('')
+  const [failure, setFailure] = useState('')
+  const actionCode = useSearchParams().get('oobCode')
+  const error = actionCode ? failure : 'Invalid verification link.'
   useEffect(() => {
-    const queryParams = new URLSearchParams(window.location.search)
-    const actionCode = queryParams.get('oobCode')
-    if (actionCode) {
-      applyActionCode(auth, actionCode)
-        .then(() => {
-          setVerified(true)
-        })
-        .catch((error) => {
-          setError(error.message)
-        })
-    } else {
-      setError('Invalid verification link.')
-    }
-  }, [])
+    if (!actionCode) return
+    applyActionCode(auth, actionCode)
+      .then(() => setVerified(true))
+      .catch((error) => setFailure(error.message))
+  }, [actionCode])
 
   if (verified) {
     return (

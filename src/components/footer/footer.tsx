@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import NextLink from 'next/link'
-import { contact } from '@/lib/site'
+
 import { getT } from '@/lib/locale'
+import { contact } from '@/lib/site'
 
 const Footer = async () => {
   const { nav, footer } = await getT()
@@ -22,12 +23,13 @@ const Footer = async () => {
         height={52}
         className="mx-auto rounded-full"
       />
-      <p data-reveal className="mx-auto mt-7 max-w-[26ch] font-serif text-[clamp(1.5rem,2.2vw,1.9rem)] italic leading-snug">
+      <p
+        data-reveal
+        className="mx-auto mt-7 max-w-[26ch] font-serif text-[clamp(1.5rem,2.2vw,1.9rem)] italic leading-snug"
+      >
         {footer.line}
       </p>
-      <p className="mt-4 font-serif text-xl text-accent-dark">
-        {contact.name}
-      </p>
+      <p className="mt-4 font-serif text-xl text-accent-dark">{contact.name}</p>
       <p
         aria-hidden="true"
         data-reveal

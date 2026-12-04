@@ -1,7 +1,7 @@
 import Booking from '@/components/booking/booking'
 import PageIntro from '@/components/page-intro/page-intro'
-import { contact, introPhotos } from '@/lib/site'
 import { getT } from '@/lib/locale'
+import { contact, introPhotos } from '@/lib/site'
 
 export default async function ContactPage() {
   const t = await getT()

@@ -1,6 +1,6 @@
-import Hero from '@/components/hero/hero'
 import AlbumStrip from '@/components/album-strip/album-strip'
 import Booking from '@/components/booking/booking'
+import Hero from '@/components/hero/hero'
 import { getT } from '@/lib/locale'
 
 export default async function Home() {
@@ -19,7 +19,11 @@ export default async function Home() {
         </h2>
         <div className="space-y-2">
           {t.faq.items.map(({ q, a }) => (
-            <details key={q} data-reveal className="group bg-white px-6 py-5 md:px-8">
+            <details
+              key={q}
+              data-reveal
+              className="group bg-white px-6 py-5 md:px-8"
+            >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-serif text-2xl text-primary">
                 {q}
                 <span

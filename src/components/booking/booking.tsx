@@ -1,8 +1,9 @@
 'use client'
 import { FormEvent, useState } from 'react'
-import { contact } from '@/lib/site'
-import { dateLocales, type Dictionary, type Locale } from '@/lib/i18n'
+
 import { useI18n } from '@/components/locale-provider'
+import { dateLocales, type Dictionary, type Locale } from '@/lib/i18n'
+import { contact } from '@/lib/site'
 
 const cellClass =
   'flex flex-col gap-1 border-b-2 border-white/30 py-4 transition-colors focus-within:border-gold-100'
@@ -102,7 +103,7 @@ const Booking = () => {
               {t.booking.send}
             </button>
           </form>
-              <p className="mt-6 text-[15px] text-white/80">
+          <p className="mt-6 text-[15px] text-white/80">
             {t.booking.orCall}{' '}
             <a
               href={contact.phoneHref}

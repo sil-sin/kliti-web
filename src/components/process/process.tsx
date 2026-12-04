@@ -13,7 +13,9 @@ const Process = async () => {
   return (
     <section className="bg-secondary px-5 py-24 md:px-12">
       <div className="mx-auto max-w-[520px]">
-        <h2 data-reveal className="text-h font-light">{about.processHeading}</h2>
+        <h2 data-reveal className="text-h font-light">
+          {about.processHeading}
+        </h2>
         <p className="mt-5 max-w-[34ch]">{about.processText}</p>
         <div
           className="mt-12 max-w-[460px] bg-white px-5 pb-14 pt-2 md:px-7"

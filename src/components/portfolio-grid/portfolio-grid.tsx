@@ -1,6 +1,6 @@
-import Image from 'next/image'
-import type { PortfolioGroup } from '@/lib/site'
+import PhotoGrid from '@/components/portfolio-grid/photo-grid'
 import { getT } from '@/lib/locale'
+import type { PortfolioGroup } from '@/lib/site'
 
 const PortfolioGrid = async ({ groups }: { groups: PortfolioGroup[] }) => {
   const { albums } = await getT()
@@ -10,23 +10,7 @@ const PortfolioGrid = async ({ groups }: { groups: PortfolioGroup[] }) => {
       {groups.map(({ slug, photos }) => (
         <section key={slug} aria-labelledby={`group-${slug}`}>
           {photos.length ? (
-          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-            {photos.map(({ src, alt }) => (
-              <div
-                key={src}
-                data-reveal
-                className="group relative aspect-[4/5] overflow-hidden bg-secondary"
-              >
-                <Image
-                  src={src}
-                  alt={alt}
-                  fill
-                  sizes="(min-width: 1024px) 25vw, 50vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                />
-              </div>
-            ))}
-          </div>
+            <PhotoGrid slug={slug} photos={photos} />
           ) : (
             <p className="bg-secondary px-6 py-16 text-center text-lg">
               {albums.soon}

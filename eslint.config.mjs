@@ -1,21 +1,16 @@
-import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
-import nextTypescript from "eslint-config-next/typescript";
 import js from '@eslint/js'
-import importPlugin from 'eslint-plugin-import'
+import nextCoreWebVitals from 'eslint-config-next/core-web-vitals'
+import nextTypescript from 'eslint-config-next/typescript'
 import prettierPlugin from 'eslint-plugin-prettier'
-import reactPlugin from 'eslint-plugin-react'
-import reactHooksPlugin from 'eslint-plugin-react-hooks'
 
-export default [
+const config = [
   ...nextCoreWebVitals,
   ...nextTypescript,
   // Equivalent to "eslint:recommended"
   js.configs.recommended,
   {
+    // import, react and react-hooks come from eslint-config-next; registering them again is an error
     plugins: {
-      import: importPlugin,
-      react: reactPlugin,
-      'react-hooks': reactHooksPlugin,
       prettier: prettierPlugin
     },
 
@@ -40,8 +35,29 @@ export default [
 
       // 🔹 Prettier Integration
       'prettier/prettier': 'error'
-    },
-
-    ignores: ['node_modules', 'dist'] // Ignore unnecessary folders
+    }
+  },
+  {
+    // TypeScript checks these itself; the base JS rules misread types and type-only params
+    files: ['**/*.{ts,tsx,mts}'],
+    rules: { 'no-unused-vars': 'off', 'no-undef': 'off' }
+  },
+  {
+    files: ['services/**/*.js'],
+    languageOptions: { sourceType: 'commonjs' },
+    rules: { '@typescript-eslint/no-require-imports': 'off' }
+  },
+  {
+    ignores: [
+      'node_modules',
+      'dist',
+      '.next',
+      'functions/lib',
+      'next-env.d.ts',
+      '.remember',
+      '.claude'
+    ]
   }
-];
+]
+
+export default config

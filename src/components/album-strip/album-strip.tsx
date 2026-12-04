@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import NextLink from 'next/link'
-import { portfolio } from '@/lib/site'
+
 import { getT } from '@/lib/locale'
+import { portfolio } from '@/lib/site'
 
 const AlbumStrip = async () => {
   const { services, albums } = await getT()
@@ -45,7 +46,11 @@ const AlbumStrip = async () => {
               src={photo.src}
               alt={photo.alt}
               fill
-              sizes={i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'}
+              sizes={
+                i === 0
+                  ? '(min-width: 1024px) 50vw, 100vw'
+                  : '(min-width: 1024px) 25vw, 50vw'
+              }
               className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
             />
           </div>
@@ -62,7 +67,9 @@ const AlbumStrip = async () => {
               <span className="font-serif text-4xl text-primary underline-offset-[6px] group-hover:underline">
                 {albums.groups[slug].name}
               </span>
-              <span className="mt-2 block">{albums.groups[slug].points[0]}</span>
+              <span className="mt-2 block">
+                {albums.groups[slug].points[0]}
+              </span>
             </NextLink>
           </li>
         ))}

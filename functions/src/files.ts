@@ -5,12 +5,15 @@ export type TreeNode = {
   children?: TreeNode[]
 }
 
-const ext = (name: string) => name.slice(name.lastIndexOf('.') + 1).toLowerCase()
+const ext = (name: string) =>
+  name.slice(name.lastIndexOf('.') + 1).toLowerCase()
 const IMAGES = new Set(['jpg', 'jpeg', 'png', 'webp'])
 const VIDEOS = new Set(['mp4', 'mov', 'm4v'])
 
-export const isImage = (name: string) => name.includes('.') && IMAGES.has(ext(name))
-export const isVideo = (name: string) => name.includes('.') && VIDEOS.has(ext(name))
+export const isImage = (name: string) =>
+  name.includes('.') && IMAGES.has(ext(name))
+export const isVideo = (name: string) =>
+  name.includes('.') && VIDEOS.has(ext(name))
 
 export const collectFiles = (
   node: TreeNode,
@@ -20,12 +23,22 @@ export const collectFiles = (
   (node.children ?? []).flatMap((child) => {
     if (child.directory) {
       if (child.name === 'Selected') return []
-      return collectFiles(child, match, path ? `${path}/${child.name}` : child.name)
+      return collectFiles(
+        child,
+        match,
+        path ? `${path}/${child.name}` : child.name
+      )
     }
-    return match(child.name) ? [{ nodeId: child.nodeId, name: child.name, path }] : []
+    return match(child.name)
+      ? [{ nodeId: child.nodeId, name: child.name, path }]
+      : []
   })
 
-export const findFolders = (node: TreeNode, query: string, limit: number): TreeNode[] => {
+export const findFolders = (
+  node: TreeNode,
+  query: string,
+  limit: number
+): TreeNode[] => {
   const needle = query.toLowerCase()
   const found: TreeNode[] = []
   const walk = (parent: TreeNode) => {

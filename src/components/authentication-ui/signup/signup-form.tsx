@@ -1,11 +1,12 @@
 'use client'
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+
+import Button from '@/components/ui/button'
 import { useAuth } from '@/context/AuthContext'
 import { signupSchema, type SignupFormData } from '@/lib/validations/auth'
-import Button from '@/components/ui/button'
 
 export default function SignUpForm() {
   const router = useRouter()
@@ -48,13 +49,18 @@ export default function SignUpForm() {
       <h1 className="text-3xl font-semibold text-center">Sign Up</h1>
 
       {serverError && (
-        <div role="alert" className="p-3 bg-red-100 text-red-700 rounded text-center">
+        <div
+          role="alert"
+          className="p-3 bg-red-100 text-red-700 rounded text-center"
+        >
           {serverError}
         </div>
       )}
 
       <div className="space-y-2">
-        <label htmlFor="signup-name" className="block font-medium">Full Name</label>
+        <label htmlFor="signup-name" className="block font-medium">
+          Full Name
+        </label>
         <input
           id="signup-name"
           type="text"
@@ -67,12 +73,20 @@ export default function SignUpForm() {
           }`}
         />
         {errors.name && (
-          <p id="signup-name-error" role="alert" className="text-sm text-red-500">{errors.name.message}</p>
+          <p
+            id="signup-name-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.name.message}
+          </p>
         )}
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="signup-email" className="block font-medium">Email</label>
+        <label htmlFor="signup-email" className="block font-medium">
+          Email
+        </label>
         <input
           id="signup-email"
           type="email"
@@ -86,12 +100,20 @@ export default function SignUpForm() {
           }`}
         />
         {errors.email && (
-          <p id="signup-email-error" role="alert" className="text-sm text-red-500">{errors.email.message}</p>
+          <p
+            id="signup-email-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.email.message}
+          </p>
         )}
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="signup-phone" className="block font-medium">Phone Number</label>
+        <label htmlFor="signup-phone" className="block font-medium">
+          Phone Number
+        </label>
         <input
           id="signup-phone"
           type="tel"
@@ -105,43 +127,67 @@ export default function SignUpForm() {
           }`}
         />
         {errors.phone && (
-          <p id="signup-phone-error" role="alert" className="text-sm text-red-500">{errors.phone.message}</p>
+          <p
+            id="signup-phone-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.phone.message}
+          </p>
         )}
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="signup-password" className="block font-medium">Password</label>
+        <label htmlFor="signup-password" className="block font-medium">
+          Password
+        </label>
         <input
           id="signup-password"
           type="password"
           autoComplete="new-password"
           aria-invalid={!!errors.password}
-          aria-describedby={errors.password ? 'signup-password-error' : undefined}
+          aria-describedby={
+            errors.password ? 'signup-password-error' : undefined
+          }
           {...register('password')}
           className={`w-full p-3 border rounded-md  ${
             errors.password ? 'border-red-500' : 'border-gray-300'
           }`}
         />
         {errors.password && (
-          <p id="signup-password-error" role="alert" className="text-sm text-red-500">{errors.password.message}</p>
+          <p
+            id="signup-password-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.password.message}
+          </p>
         )}
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="signup-confirmPassword" className="block font-medium">Confirm Password</label>
+        <label htmlFor="signup-confirmPassword" className="block font-medium">
+          Confirm Password
+        </label>
         <input
           id="signup-confirmPassword"
           type="password"
           autoComplete="new-password"
           aria-invalid={!!errors.confirmPassword}
-          aria-describedby={errors.confirmPassword ? 'signup-confirmPassword-error' : undefined}
+          aria-describedby={
+            errors.confirmPassword ? 'signup-confirmPassword-error' : undefined
+          }
           {...register('confirmPassword')}
           className={`w-full p-3 border rounded-md  ${
             errors.confirmPassword ? 'border-red-500' : 'border-gray-300'
           }`}
         />
         {errors.confirmPassword && (
-          <p id="signup-confirmPassword-error" role="alert" className="text-sm text-red-500">
+          <p
+            id="signup-confirmPassword-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
             {errors.confirmPassword.message}
           </p>
         )}

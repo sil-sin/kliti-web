@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useAuth } from '@/context/AuthContext'
+
 import { useI18n } from '@/components/locale-provider'
+import { useAuth } from '@/context/AuthContext'
 
 const itemClass =
   'block w-full px-4 py-2 text-left text-primary transition-colors hover:bg-secondary focus-visible:bg-secondary'

@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs'
 import {
   assertFails,
   assertSucceeds,
   initializeTestEnvironment,
-  type RulesTestEnvironment,
+  type RulesTestEnvironment
 } from '@firebase/rules-unit-testing'
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 
 let env: RulesTestEnvironment
@@ -19,7 +19,7 @@ const adminP2 = () => as('k2', admin('p2'))
 beforeAll(async () => {
   env = await initializeTestEnvironment({
     projectId: 'kliti-web',
-    firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+    firestore: { rules: readFileSync('firestore.rules', 'utf8') }
   })
 })
 
@@ -32,12 +32,15 @@ beforeEach(async () => {
     await setDoc(doc(db, 'photographers/p1'), { name: 'Klidi' })
     await setDoc(doc(db, 'users/a'), { photographerId: 'p1' })
     await setDoc(doc(db, 'users/b'), { photographerId: 'p1' })
-    await setDoc(doc(db, 'galleries/g1'), { clientUid: 'a', photographerId: 'p1' })
+    await setDoc(doc(db, 'galleries/g1'), {
+      clientUid: 'a',
+      photographerId: 'p1'
+    })
     await setDoc(doc(db, 'galleries/g1/photos/x'), { fileName: 'x.jpg' })
     await setDoc(doc(db, 'orders/o1'), {
       clientUid: 'a',
       galleryId: 'g1',
-      photographerId: 'p1',
+      photographerId: 'p1'
     })
   })
 })
@@ -88,9 +91,7 @@ describe('admin', () => {
   })
 
   it('claim without admin role grants nothing', () =>
-    assertFails(
-      getDoc(doc(as('z', { photographerId: 'p1' }), 'galleries/g1')),
-    ))
+    assertFails(getDoc(doc(as('z', { photographerId: 'p1' }), 'galleries/g1'))))
 })
 
 describe('writes', () => {
@@ -101,7 +102,7 @@ describe('writes', () => {
       'galleries/g1',
       'galleries/g1/photos/x',
       'orders/o1',
-      'users/new',
+      'users/new'
     ]
     for (const db of [as('a'), as('b'), adminP1()]) {
       for (const path of paths) {
@@ -120,7 +121,7 @@ describe('unauthenticated', () => {
       'users/a',
       'galleries/g1',
       'galleries/g1/photos/x',
-      'orders/o1',
+      'orders/o1'
     ]) {
       await assertFails(getDoc(doc(db, path)))
     }

@@ -1,23 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useAuth } from '@/context/AuthContext'
-import { useRouter } from 'next/navigation'
-import {
-  updateUserProfile,
-  requestEmailChange,
-  deleteUserAccount
-} from '@/actions/user-settings-actions'
-import {
-  userSettingsSchema,
-  emailChangeSchema,
-  accountDeletionSchema,
-  type UserSettingsFormData,
-  type EmailChangeFormData,
-  type AccountDeletionFormData
-} from '@/lib/validations/user'
 import {
   User,
   Mail,
@@ -27,6 +10,24 @@ import {
   Facebook,
   Trash2
 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+
+import {
+  updateUserProfile,
+  requestEmailChange,
+  deleteUserAccount
+} from '@/actions/user-settings-actions'
+import { useAuth } from '@/context/AuthContext'
+import {
+  userSettingsSchema,
+  emailChangeSchema,
+  accountDeletionSchema,
+  type UserSettingsFormData,
+  type EmailChangeFormData,
+  type AccountDeletionFormData
+} from '@/lib/validations/user'
 
 export default function SettingsPage() {
   const { user, logout } = useAuth()
@@ -72,13 +73,6 @@ export default function SettingsPage() {
       return
     }
 
-    // Load user profile data
-    loadUserProfile()
-  }, [user])
-
-  const loadUserProfile = async () => {
-    if (!user) return
-
     // TODO: Fetch from Firestore user document
     resetSettings({
       name: user.displayName?.split(' ')[0] || '',
@@ -88,7 +82,7 @@ export default function SettingsPage() {
       instagram: '',
       facebook: ''
     })
-  }
+  }, [user, router, resetSettings])
 
   const onSubmitSettings = async (data: UserSettingsFormData) => {
     setLoading(true)
@@ -97,10 +91,11 @@ export default function SettingsPage() {
     try {
       await updateUserProfile(data)
       setMessage({ type: 'success', text: 'Profile updated successfully!' })
-    } catch (error: any) {
+    } catch (error) {
       setMessage({
         type: 'error',
-        text: error.message || 'Failed to update profile'
+        text:
+          error instanceof Error ? error.message : 'Failed to update profile'
       })
     }
 
@@ -119,16 +114,19 @@ export default function SettingsPage() {
       })
       setShowEmailChange(false)
       resetEmail()
-    } catch (error: any) {
+    } catch (error) {
       setMessage({
         type: 'error',
-        text: error.message || 'Failed to request email change'
+        text:
+          error instanceof Error
+            ? error.message
+            : 'Failed to request email change'
       })
     }
     setLoading(false)
   }
 
-  const onSubmitDelete = async (data: AccountDeletionFormData) => {
+  const onSubmitDelete = async () => {
     if (!user) return
 
     setLoading(true)
@@ -136,10 +134,11 @@ export default function SettingsPage() {
       await deleteUserAccount()
       await logout()
       router.push('/')
-    } catch (error: any) {
+    } catch (error) {
       setMessage({
         type: 'error',
-        text: error.message || 'Failed to delete account'
+        text:
+          error instanceof Error ? error.message : 'Failed to delete account'
       })
       setLoading(false)
     }

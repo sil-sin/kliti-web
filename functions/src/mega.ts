@@ -1,8 +1,11 @@
 import { Storage, type MutableFile } from 'megajs'
+
 import { MEGA } from './config'
 import type { TreeNode } from './files'
 
-export const withMega = async <T>(fn: (storage: Storage) => Promise<T>): Promise<T> => {
+export const withMega = async <T>(
+  fn: (storage: Storage) => Promise<T>
+): Promise<T> => {
   const storage = await new Storage(JSON.parse(MEGA.value())).ready
   try {
     return await fn(storage)

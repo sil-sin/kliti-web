@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { ensureUserRecord } from '@/app/actions/users'
 import { adminDb } from '@/lib/firebase-admin'
 import { sendMail } from '@/lib/mail'
-import { ensureUserRecord } from '@/app/actions/users'
+import { requireUser } from '@/lib/session'
 
 vi.mock('@/lib/session', () => ({
   requireUser: vi.fn(async () => ({ uid: 'u1', email: 'ana@example.com' }))
 }))
-import { requireUser } from '@/lib/session'
 vi.mock('@/lib/mail', async (importActual) => ({
   ...(await importActual<typeof import('@/lib/mail')>()),
   sendMail: vi.fn(async () => {})

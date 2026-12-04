@@ -1,6 +1,7 @@
 import { getApps, initializeApp } from 'firebase-admin/app'
 import { getFirestore, Timestamp } from 'firebase-admin/firestore'
 import { beforeEach, describe, expect, it } from 'vitest'
+
 import { deleteAllByPrefix, dueForCleanup } from '../src/cleanup'
 
 describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('dueForCleanup', () => {
@@ -8,7 +9,8 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('dueForCleanup', () => {
   if (!getApps().length) initializeApp({ projectId: 'kliti-web' })
   const db = getFirestore()
   const now = new Date('2026-12-01T00:00:00Z')
-  const daysAgo = (days: number) => Timestamp.fromMillis(now.getTime() - days * 86_400_000)
+  const daysAgo = (days: number) =>
+    Timestamp.fromMillis(now.getTime() - days * 86_400_000)
 
   beforeEach(async () => {
     const existing = await db.collection('galleries').get()
@@ -18,7 +20,9 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('dueForCleanup', () => {
   it('returns galleries delivered more than 90 days ago and not yet cleaned', async () => {
     await db.doc('galleries/old').set({ deliveredAt: daysAgo(91) })
     await db.doc('galleries/recent').set({ deliveredAt: daysAgo(89) })
-    await db.doc('galleries/cleaned').set({ deliveredAt: daysAgo(120), previewsDeletedAt: daysAgo(10) })
+    await db
+      .doc('galleries/cleaned')
+      .set({ deliveredAt: daysAgo(120), previewsDeletedAt: daysAgo(10) })
     await db.doc('galleries/undelivered').set({ status: 'ready' })
     expect(await dueForCleanup(now)).toEqual(['old'])
   })

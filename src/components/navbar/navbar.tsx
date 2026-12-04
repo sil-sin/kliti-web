@@ -1,16 +1,22 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
-import { Menu, X } from 'lucide-react'
-import ButtonLink from '@/components/ui/link'
-import { usePathname, useRouter } from 'next/navigation'
-import Link from 'next/link'
 import classNames from 'classnames'
-import { useAuth } from '@/context/AuthContext'
-import useResetOnResize from '@/hooks/useResetOnResize'
+import { Menu, X } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+
+import { useI18n } from '@/components/locale-provider'
+import ButtonLink from '@/components/ui/link'
 import UserDropdown from '@/components/ui/user-dropdown'
 import Wordmark from '@/components/ui/wordmark'
-import { useI18n } from '@/components/locale-provider'
+import { useAuth } from '@/context/AuthContext'
+import useResetOnResize from '@/hooks/useResetOnResize'
 import { locales, type Locale } from '@/lib/i18n'
+
+// Outside the component: the React compiler rejects writing a global inside one
+const setLocaleCookie = (locale: Locale) => {
+  document.cookie = `lang=${locale}; path=/; max-age=31536000; samesite=lax`
+}
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -58,7 +64,7 @@ const Navbar = () => {
   ]
 
   const chooseLocale = (next: Locale) => {
-    document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax`
+    setLocaleCookie(next)
     router.refresh()
   }
 

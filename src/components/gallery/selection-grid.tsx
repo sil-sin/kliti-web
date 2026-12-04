@@ -1,9 +1,11 @@
 'use client'
-import { useState, useTransition } from 'react'
-import Image from 'next/image'
 import { Check } from 'lucide-react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { useState, useTransition } from 'react'
+
 import { submitOrder } from '@/app/actions/orders'
+import Lightbox from '@/components/lightbox/lightbox'
 import { useI18n } from '@/components/locale-provider'
 import type { Format } from '@/types/gallery'
 
@@ -13,6 +15,7 @@ export type GalleryPhoto = {
   width: number
   height: number
   url: string
+  largeUrl: string
 }
 
 const formats: Format[] = ['digital', 'print', 'cd']
@@ -27,6 +30,7 @@ const SelectionGrid = ({
   const { t } = useI18n()
   const router = useRouter()
   const [selected, setSelected] = useState<string[]>([])
+  const [index, setIndex] = useState<number | null>(null)
   const [format, setFormat] = useState<Format>('digital')
   const [error, setError] = useState('')
   const [pending, startTransition] = useTransition()
@@ -52,16 +56,16 @@ const SelectionGrid = ({
   return (
     <>
       <ul className="grid grid-cols-2 gap-3 pb-40 md:grid-cols-3 lg:grid-cols-4">
-        {photos.map((photo) => {
+        {photos.map((photo, i) => {
           const on = selected.includes(photo.id)
           return (
-            <li key={photo.id}>
+            <li key={photo.id} className="relative">
               <button
                 type="button"
-                aria-pressed={on}
-                aria-label={t.gallery.toggle.replace('{name}', photo.fileName)}
-                onClick={() => toggle(photo.id)}
-                className={`relative block w-full overflow-hidden rounded border-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100 ${
+                data-lightbox={`gallery-${photo.id}`}
+                aria-label={t.gallery.open.replace('{name}', photo.fileName)}
+                onClick={() => setIndex(i)}
+                className={`block w-full cursor-zoom-in overflow-hidden rounded border-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100 ${
                   on ? 'border-gold-100' : 'border-transparent'
                 }`}
               >
@@ -74,16 +78,56 @@ const SelectionGrid = ({
                   sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
                   className="h-auto w-full"
                 />
-                {on && (
-                  <span className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-gold-100 text-primary shadow-md">
-                    <Check aria-hidden className="size-5" strokeWidth={3} />
-                  </span>
-                )}
+              </button>
+              <button
+                type="button"
+                aria-pressed={on}
+                aria-label={t.gallery.toggle.replace('{name}', photo.fileName)}
+                onClick={() => toggle(photo.id)}
+                className={`absolute top-3 right-3 flex size-9 items-center justify-center rounded-full border-2 shadow-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100 ${
+                  on
+                    ? 'border-gold-100 bg-gold-100 text-primary'
+                    : 'border-white bg-black/30 text-transparent hover:bg-black/50'
+                }`}
+              >
+                <Check aria-hidden className="size-5" strokeWidth={3} />
               </button>
             </li>
           )
         })}
       </ul>
+
+      <Lightbox
+        photos={photos.map(({ id, largeUrl, fileName, width, height }) => ({
+          id,
+          src: largeUrl,
+          alt: fileName,
+          width,
+          height
+        }))}
+        index={index}
+        onIndexChange={setIndex}
+        group="gallery"
+        unoptimized
+        action={({ id }) => {
+          const on = selected.includes(id)
+          return (
+            <button
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(id)}
+              className={`flex items-center gap-2 rounded-full px-7 py-2.5 text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                on
+                  ? 'bg-gold-100 text-primary hover:bg-gold-300'
+                  : 'bg-white/15 text-white hover:bg-white/25'
+              }`}
+            >
+              <Check aria-hidden className="size-5" strokeWidth={3} />
+              {on ? t.gallery.selectedOne : t.gallery.select}
+            </button>
+          )
+        }}
+      />
 
       <div className="fixed inset-x-0 bottom-0 flex flex-wrap items-center gap-x-8 gap-y-3 bg-primary px-4 py-4 text-white md:px-10 xl:px-[10%]">
         <p aria-live="polite" className="text-[15px] font-medium">

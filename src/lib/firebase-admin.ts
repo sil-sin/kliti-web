@@ -6,7 +6,10 @@ import { getFirestore } from 'firebase-admin/firestore'
 const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
 const adminApp = () =>
   getApps()[0] ??
-  initializeApp({ projectId: 'kliti-web', credential: serviceAccount ? cert(JSON.parse(serviceAccount)) : undefined })
+  initializeApp({
+    projectId: 'kliti-web',
+    ...(serviceAccount && { credential: cert(JSON.parse(serviceAccount)) })
+  })
 
 export const adminDb = () => getFirestore(adminApp())
 export const adminAuth = () => getAuth(adminApp())

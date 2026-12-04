@@ -1,14 +1,21 @@
 'use server'
 
 import { FieldValue, Timestamp } from 'firebase-admin/firestore'
-import type { DocumentData, QueryDocumentSnapshot } from 'firebase-admin/firestore'
+import type {
+  DocumentData,
+  QueryDocumentSnapshot
+} from 'firebase-admin/firestore'
 import { revalidatePath } from 'next/cache'
+
 import { adminDb } from '@/lib/firebase-admin'
 import { requireAdmin } from '@/lib/session'
 import type { Gallery, Order } from '@/types/gallery'
 import type { UserRecord } from '@/types/user'
 
-const toRecord = <T>(snap: QueryDocumentSnapshot<DocumentData>, idKey: string) => {
+const toRecord = <T>(
+  snap: QueryDocumentSnapshot<DocumentData>,
+  idKey: string
+) => {
   const data = Object.fromEntries(
     Object.entries(snap.data()).map(([key, value]) => [
       key,
@@ -23,7 +30,10 @@ export async function listClients(): Promise<
 > {
   const { photographerId } = await requireAdmin()
   const byPhotographer = (name: string) =>
-    adminDb().collection(name).where('photographerId', '==', photographerId).get()
+    adminDb()
+      .collection(name)
+      .where('photographerId', '==', photographerId)
+      .get()
   const [users, galleries, orders] = await Promise.all([
     byPhotographer('users'),
     byPhotographer('galleries'),

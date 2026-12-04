@@ -1,12 +1,13 @@
 import { redirect } from 'next/navigation'
+
 import SelectionGrid from '@/components/gallery/selection-grid'
 import { adminDb } from '@/lib/firebase-admin'
 import { getT } from '@/lib/locale'
 import { requireUser } from '@/lib/session'
 import type { Photo } from '@/types/gallery'
 
-const previewUrl = (publicId: string) =>
-  `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/w_600,q_auto,f_auto/${publicId}`
+const previewUrl = (publicId: string, width: number) =>
+  `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/w_${width},q_auto,f_auto/${publicId}`
 
 const GalleryPage = async () => {
   let uid: string
@@ -43,7 +44,9 @@ const GalleryPage = async () => {
             <p className="text-[15px]">{t.gallery.zipNote}</p>
           </div>
         )
-      return message(orderStatus === 'selected' ? t.gallery.selected : t.gallery.paid)
+      return message(
+        orderStatus === 'selected' ? t.gallery.selected : t.gallery.paid
+      )
     }
     if (status === 'processing') return message(t.gallery.processing)
     if (status === 'failed') return message(t.gallery.failed)
@@ -68,7 +71,8 @@ const GalleryPage = async () => {
             fileName,
             width,
             height,
-            url: previewUrl(previewPublicId)
+            url: previewUrl(previewPublicId, 600),
+            largeUrl: previewUrl(previewPublicId, 1600)
           }))}
       />
     )

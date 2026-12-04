@@ -1,15 +1,16 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { signOut } from 'firebase/auth'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+
+import { createSession } from '@/app/actions/session'
+import GoogleButton from '@/components/authentication-ui/google/google-button'
 import LoginForm from '@/components/authentication-ui/login/login-form'
 import SignUpForm from '@/components/authentication-ui/signup/signup-form'
-import { useAuth } from '@/context/AuthContext'
-import { useRouter } from 'next/navigation'
-import { signOut } from 'firebase/auth'
-import { auth } from '@/lib/firebase'
-import { createSession } from '@/app/actions/session'
 import Button from '@/components/ui/button'
-import GoogleButton from '@/components/authentication-ui/google/google-button'
+import { useAuth } from '@/context/AuthContext'
+import { auth } from '@/lib/firebase'
 
 const AuthPage = () => {
   const { user, loading, signInWithGoogle } = useAuth()
@@ -40,8 +41,6 @@ const AuthPage = () => {
         </h2>
 
         <div className="relative w-full max-h-1 space-y-6">
-          {/* @ts-ignore*/}
-
           <GoogleButton onClick={signInWithGoogle} />
           <div className="relative">
             <div className="absolute inset-0 flex items-center">

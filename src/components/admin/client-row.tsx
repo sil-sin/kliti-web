@@ -1,12 +1,18 @@
 'use client'
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { httpsCallable } from 'firebase/functions'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+
+import {
+  deliverOrder,
+  markPaid,
+  resetOrder,
+  retryDelivery
+} from '@/app/actions/orders'
+import LinkFolderModal from '@/components/admin/link-folder-modal'
+import { useI18n } from '@/components/locale-provider'
 import { functions } from '@/lib/firebase'
 import { dateLocales, type Dictionary } from '@/lib/i18n'
-import { useI18n } from '@/components/locale-provider'
-import { deliverOrder, markPaid, resetOrder, retryDelivery } from '@/app/actions/orders'
-import LinkFolderModal from '@/components/admin/link-folder-modal'
 import type { Gallery, Order } from '@/types/gallery'
 import type { UserRecord } from '@/types/user'
 
@@ -50,7 +56,9 @@ const ClientRow = ({
   const { locale, t } = useI18n()
   const router = useRouter()
   const [retry, setRetry] = useState<'idle' | 'pending' | 'error'>('idle')
-  const [orderAction, setOrderAction] = useState<'idle' | 'pending' | 'error' | 'copied'>('idle')
+  const [orderAction, setOrderAction] = useState<
+    'idle' | 'pending' | 'error' | 'copied'
+  >('idle')
   const [deliveryLink, setDeliveryLink] = useState('')
 
   const handleRetry = async () => {
@@ -83,7 +91,11 @@ const ClientRow = ({
       [t.admin.resetOrder, t.admin.resetOrderFor, () => resetOrder(order.id)]
     )
   if (order?.status === 'failed')
-    orderButtons.push([t.admin.retryDelivery, t.admin.retryDeliveryFor, () => retryDelivery(order.id)])
+    orderButtons.push([
+      t.admin.retryDelivery,
+      t.admin.retryDeliveryFor,
+      () => retryDelivery(order.id)
+    ])
 
   return (
     <tr className="border-b border-black/10">
@@ -101,7 +113,8 @@ const ClientRow = ({
             <LinkFolderModal
               clientUid={user.uid}
               clientName={user.name}
-              onLinked={router.refresh} />
+              onLinked={router.refresh}
+            />
           )}
           {gallery && (gallery.status === 'failed' || gallery.failed > 0) && (
             <button
@@ -141,10 +154,17 @@ const ClientRow = ({
                 value={deliveryLink}
                 onChange={(event) => setDeliveryLink(event.target.value)}
                 placeholder="https://mega.nz/folder/…"
-                aria-label={t.admin.deliveryLinkFor.replace('{name}', user.name)}
+                aria-label={t.admin.deliveryLinkFor.replace(
+                  '{name}',
+                  user.name
+                )}
                 className="w-64 rounded border border-primary px-3 py-2 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100"
               />
-              <button type="submit" disabled={orderAction === 'pending'} className={actionClass}>
+              <button
+                type="submit"
+                disabled={orderAction === 'pending'}
+                className={actionClass}
+              >
                 {orderAction === 'pending' ? t.admin.working : t.admin.deliver}
               </button>
             </form>

@@ -13,6 +13,8 @@ export const validateSelection = (
 ): SelectionError | null => {
   if (photoIds.length === 0) return 'empty'
   if (new Set(photoIds).size !== photoIds.length) return 'duplicate'
-  const done = new Set(photos.filter((p) => p.status === 'done').map((p) => p.id))
+  const done = new Set(
+    photos.filter((p) => p.status === 'done').map((p) => p.id)
+  )
   return photoIds.every((id) => done.has(id)) ? null : 'unknown_photo'
 }

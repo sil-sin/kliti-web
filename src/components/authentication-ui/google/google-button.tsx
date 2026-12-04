@@ -1,8 +1,9 @@
 // src/components/login/google-button.tsx
-import Button from '@/components/ui/button'
 import Image from 'next/image'
 
-const GoogleButton = ({ onClick }: { onClick: () => Promise<void> }) => {
+import Button from '@/components/ui/button'
+
+const GoogleButton = ({ onClick }: { onClick: () => Promise<unknown> }) => {
   return (
     <Button
       type="button"

@@ -1,9 +1,9 @@
-import PageIntro from '@/components/page-intro/page-intro'
-import Letter from '@/components/letter/letter'
-import Process from '@/components/process/process'
 import Booking from '@/components/booking/booking'
-import { introPhotos } from '@/lib/site'
+import Letter from '@/components/letter/letter'
+import PageIntro from '@/components/page-intro/page-intro'
+import Process from '@/components/process/process'
 import { getT } from '@/lib/locale'
+import { introPhotos } from '@/lib/site'
 
 export default async function AboutPage() {
   const { about } = await getT()

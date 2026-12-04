@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Timestamp } from 'firebase-admin/firestore'
-import { adminDb } from '@/lib/firebase-admin'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { linkFolder, listClients } from '@/app/actions/galleries'
+import { adminDb } from '@/lib/firebase-admin'
 
 vi.mock('@/lib/session', () => ({
   requireAdmin: vi.fn(async () => ({
@@ -23,26 +24,32 @@ const clear = async (name: string) => {
 
 beforeEach(async () => {
   await Promise.all(['users', 'galleries', 'orders'].map(clear))
-  await adminDb().doc('users/ga').set({
-    photographerId: 'pg1',
-    name: 'Ana',
-    email: 'a@x.com',
-    phone: '1',
-    createdAt: Timestamp.fromDate(new Date('2026-01-01'))
-  })
-  await adminDb().doc('users/gb').set({
-    photographerId: 'pg2',
-    name: 'Bea',
-    email: 'b@x.com',
-    phone: '2',
-    createdAt: Timestamp.fromDate(new Date('2026-01-02'))
-  })
+  await adminDb()
+    .doc('users/ga')
+    .set({
+      photographerId: 'pg1',
+      name: 'Ana',
+      email: 'a@x.com',
+      phone: '1',
+      createdAt: Timestamp.fromDate(new Date('2026-01-01'))
+    })
+  await adminDb()
+    .doc('users/gb')
+    .set({
+      photographerId: 'pg2',
+      name: 'Bea',
+      email: 'b@x.com',
+      phone: '2',
+      createdAt: Timestamp.fromDate(new Date('2026-01-02'))
+    })
 })
 
 describe('linkFolder', () => {
   it('links once', async () => {
     const { galleryId } = await linkFolder('ga', 'n1', 'Ana')
-    expect((await adminDb().doc(`galleries/${galleryId}`).get()).data()).toMatchObject({
+    expect(
+      (await adminDb().doc(`galleries/${galleryId}`).get()).data()
+    ).toMatchObject({
       photographerId: 'pg1',
       clientUid: 'ga',
       megaNodeId: 'n1',
@@ -90,9 +97,15 @@ describe('listClients', () => {
       uid: 'ga',
       createdAt: '2026-01-01T00:00:00.000Z'
     })
-    expect(clients[0].gallery).toMatchObject({ id: galleryId, status: 'processing' })
+    expect(clients[0].gallery).toMatchObject({
+      id: galleryId,
+      status: 'processing'
+    })
     expect(typeof clients[0].gallery?.createdAt).toBe('string')
-    expect(clients[0].order).toMatchObject({ id: galleryId, status: 'selected' })
+    expect(clients[0].order).toMatchObject({
+      id: galleryId,
+      status: 'selected'
+    })
   })
 
   it('never returns other photographers data', async () => {

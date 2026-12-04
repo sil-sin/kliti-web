@@ -1,7 +1,15 @@
 import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import type { MutableFile } from 'megajs'
-import { ADMIN_EMAIL, MEGA, MEGA_EXPORT_URL, NEXT_PUBLIC_APP_URL, REGION, SMTP_CONNECTION_URI } from './config'
+
+import {
+  ADMIN_EMAIL,
+  MEGA,
+  MEGA_EXPORT_URL,
+  NEXT_PUBLIC_APP_URL,
+  REGION,
+  SMTP_CONNECTION_URI
+} from './config'
 import { collectFiles, isImage, isVideo, type TreeNode } from './files'
 import { notify } from './galleries'
 import { findNode, toTree, withMega } from './mega'
@@ -10,14 +18,22 @@ const SELECTED = 'Selected'
 
 export const planMoves = (clientTree: TreeNode, chosenNodeIds: string[]) => {
   const chosen = new Set(chosenNodeIds)
-  const toMove = collectFiles(clientTree, (name) => isImage(name) || isVideo(name))
+  const toMove = collectFiles(
+    clientTree,
+    (name) => isImage(name) || isVideo(name)
+  )
     .filter(({ nodeId, name }) => isVideo(name) || chosen.has(nodeId))
     .map(({ nodeId }) => nodeId)
-  const selected = clientTree.children?.find((child) => child.directory && child.name === SELECTED)
+  const selected = clientTree.children?.find(
+    (child) => child.directory && child.name === SELECTED
+  )
   return { selectedFolderId: selected?.nodeId ?? null, toMove }
 }
 
-const ifPaid = (oid: string, update: (tx: FirebaseFirestore.Transaction) => void) => {
+const ifPaid = (
+  oid: string,
+  update: (tx: FirebaseFirestore.Transaction) => void
+) => {
   const db = getFirestore()
   const orderRef = db.doc(`orders/${oid}`)
   return db.runTransaction(async (tx) => {
@@ -31,15 +47,24 @@ export const finishDelivery = (oid: string, deliveryLink: string) =>
   ifPaid(oid, (tx) => {
     const db = getFirestore()
     tx.update(db.doc(`orders/${oid}`), { status: 'delivered', deliveryLink })
-    tx.update(db.doc(`galleries/${oid}`), { deliveredAt: FieldValue.serverTimestamp() })
+    tx.update(db.doc(`galleries/${oid}`), {
+      deliveredAt: FieldValue.serverTimestamp()
+    })
   })
 
 export const failDelivery = (oid: string) =>
-  ifPaid(oid, (tx) => tx.update(getFirestore().doc(`orders/${oid}`), { status: 'failed' }))
+  ifPaid(oid, (tx) =>
+    tx.update(getFirestore().doc(`orders/${oid}`), { status: 'failed' })
+  )
 
 const megaPath = (node: MutableFile) => {
   const names: string[] = []
-  for (let current: MutableFile | undefined = node; current?.parent; current = current.parent) names.unshift(current.name ?? '')
+  for (
+    let current: MutableFile | undefined = node;
+    current?.parent;
+    current = current.parent
+  )
+    names.unshift(current.name ?? '')
   return `/${names.join('/')}`
 }
 
@@ -53,18 +78,27 @@ const deliverInMega = async (target: string, files: string[]) => {
   ).then((res) => res.text())
   const res = await fetch(url, {
     method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json'
+    },
     body: JSON.stringify({ target, files })
   })
-  const body = (await res.json().catch(() => ({}))) as { link?: string; error?: string }
-  if (!res.ok || !body.link) throw new Error(body.error ?? `mega-export returned ${res.status}`)
+  const body = (await res.json().catch(() => ({}))) as {
+    link?: string
+    error?: string
+  }
+  if (!res.ok || !body.link)
+    throw new Error(body.error ?? `mega-export returned ${res.status}`)
   return body.link
 }
 
 const planDelivery = async (gid: string, photoIds: string[]) => {
   const db = getFirestore()
   const gallery = (await db.doc(`galleries/${gid}`).get()).data()!
-  const photoRefs = photoIds.map((id) => db.doc(`galleries/${gid}/photos/${id}`))
+  const photoRefs = photoIds.map((id) =>
+    db.doc(`galleries/${gid}/photos/${id}`)
+  )
   const chosen = (photoRefs.length ? await db.getAll(...photoRefs) : [])
     .filter((photo) => photo.exists)
     .map((photo) => photo.get('megaNodeId'))
@@ -79,15 +113,28 @@ const planDelivery = async (gid: string, photoIds: string[]) => {
 }
 
 export const onOrderPaid = onDocumentUpdated(
-  { document: 'orders/{oid}', region: REGION, secrets: [MEGA, SMTP_CONNECTION_URI], timeoutSeconds: 540, memory: '512MiB' },
+  {
+    document: 'orders/{oid}',
+    region: REGION,
+    secrets: [MEGA, SMTP_CONNECTION_URI],
+    timeoutSeconds: 540,
+    memory: '512MiB'
+  },
   async (event) => {
     const { oid } = event.params
     const before = event.data?.before.data()
     const order = event.data?.after.data()
     if (before?.status === 'paid' || order?.status !== 'paid') return
     try {
-      if ((await getFirestore().doc(`orders/${oid}`).get()).get('status') !== 'paid') return
-      const { target, files } = await planDelivery(order.galleryId, order.photoIds)
+      if (
+        (await getFirestore().doc(`orders/${oid}`).get()).get('status') !==
+        'paid'
+      )
+        return
+      const { target, files } = await planDelivery(
+        order.galleryId,
+        order.photoIds
+      )
       const link = await deliverInMega(target, files)
       if (!(await finishDelivery(oid, link))) return
       const client = await getFirestore().doc(`users/${order.clientUid}`).get()
@@ -99,7 +146,11 @@ export const onOrderPaid = onDocumentUpdated(
     } catch (error) {
       console.error(`Delivery failed for order ${oid}:`, error)
       if (await failDelivery(oid)) {
-        await notify(ADMIN_EMAIL.value(), `Delivery failed: order ${oid}`, `Order ${oid} could not be delivered: ${error}`)
+        await notify(
+          ADMIN_EMAIL.value(),
+          `Delivery failed: order ${oid}`,
+          `Order ${oid} could not be delivered: ${error}`
+        )
       }
     }
   }

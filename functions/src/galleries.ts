@@ -1,9 +1,14 @@
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary'
-import { FieldValue, getFirestore, type DocumentSnapshot } from 'firebase-admin/firestore'
+import {
+  FieldValue,
+  getFirestore,
+  type DocumentSnapshot
+} from 'firebase-admin/firestore'
 import { getFunctions } from 'firebase-admin/functions'
 import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { onTaskDispatched } from 'firebase-functions/v2/tasks'
+
 import {
   ADMIN_EMAIL,
   CLOUDINARY_API_SECRET,
@@ -24,14 +29,24 @@ type Preview = { previewPublicId: string; width: number; height: number }
 const MAX_ATTEMPTS = 3
 
 export const notify = (to: string | undefined, subject: string, body: string) =>
-  sendMail(to, subject, body).catch((error) => console.error(`Email "${subject}" failed:`, error))
+  sendMail(to, subject, body).catch((error) =>
+    console.error(`Email "${subject}" failed:`, error)
+  )
 
 export const enqueuePreviews = async (gid: string, photoIds: string[]) => {
-  const queue = getFunctions().taskQueue(`locations/${TASKS_REGION}/functions/makePreviews`)
-  await Promise.all(chunk(photoIds, 25).map((ids) => queue.enqueue({ gid, photoIds: ids })))
+  const queue = getFunctions().taskQueue(
+    `locations/${TASKS_REGION}/functions/makePreviews`
+  )
+  await Promise.all(
+    chunk(photoIds, 25).map((ids) => queue.enqueue({ gid, photoIds: ids }))
+  )
 }
 
-export const recordPhotoResult = (gid: string, photoId: string, result: Preview | 'failed') => {
+export const recordPhotoResult = (
+  gid: string,
+  photoId: string,
+  result: Preview | 'failed'
+) => {
   const db = getFirestore()
   const galleryRef = db.doc(`galleries/${gid}`)
   const photoRef = galleryRef.collection('photos').doc(photoId)
@@ -42,8 +57,15 @@ export const recordPhotoResult = (gid: string, photoId: string, result: Preview 
     const done = (gallery.get('done') ?? 0) + (isFailed ? 0 : 1)
     const failed = (gallery.get('failed') ?? 0) + (isFailed ? 1 : 0)
     const complete = done + failed === gallery.get('total')
-    tx.update(photoRef, isFailed ? { status: 'failed' } : { status: 'done', ...result })
-    tx.update(galleryRef, { done, failed, ...(complete && { status: done === 0 ? 'failed' : 'ready' }) })
+    tx.update(
+      photoRef,
+      isFailed ? { status: 'failed' } : { status: 'done', ...result }
+    )
+    tx.update(galleryRef, {
+      done,
+      failed,
+      ...(complete && { status: done === 0 ? 'failed' : 'ready' })
+    })
     return { complete }
   })
 }
@@ -51,10 +73,19 @@ export const recordPhotoResult = (gid: string, photoId: string, result: Preview 
 export const listAndEnqueue = async (gallery: DocumentSnapshot) => {
   const { megaNodeId, megaFolderName, photographerId } = gallery.data()!
   try {
-    const images = await withMega(async (storage) => collectFiles(toTree(findNode(storage, megaNodeId)), isImage))
-    await gallery.ref.update({ total: images.length, ...(!images.length && { status: 'failed' }) })
+    const images = await withMega(async (storage) =>
+      collectFiles(toTree(findNode(storage, megaNodeId)), isImage)
+    )
+    await gallery.ref.update({
+      total: images.length,
+      ...(!images.length && { status: 'failed' })
+    })
     if (!images.length) {
-      await notify(ADMIN_EMAIL.value(), `No images found in ${megaFolderName}`, `No images found in ${megaFolderName}`)
+      await notify(
+        ADMIN_EMAIL.value(),
+        `No images found in ${megaFolderName}`,
+        `No images found in ${megaFolderName}`
+      )
       return
     }
     const db = getFirestore()
@@ -65,7 +96,13 @@ export const listAndEnqueue = async (gallery: DocumentSnapshot) => {
       for (const { nodeId, name, path } of batchImages) {
         const ref = photos.doc()
         photoIds.push(ref.id)
-        batch.set(ref, { photographerId, megaNodeId: nodeId, fileName: name, path, status: 'pending' })
+        batch.set(ref, {
+          photographerId,
+          megaNodeId: nodeId,
+          fileName: name,
+          path,
+          status: 'pending'
+        })
       }
       await batch.commit()
     }
@@ -73,12 +110,22 @@ export const listAndEnqueue = async (gallery: DocumentSnapshot) => {
   } catch (error) {
     console.error(`Listing failed for ${gallery.id}:`, error)
     await gallery.ref.update({ status: 'failed' })
-    await notify(ADMIN_EMAIL.value(), `Gallery failed: ${megaFolderName}`, `Could not list the photos of ${megaFolderName}: ${error}`)
+    await notify(
+      ADMIN_EMAIL.value(),
+      `Gallery failed: ${megaFolderName}`,
+      `Could not list the photos of ${megaFolderName}: ${error}`
+    )
   }
 }
 
 export const onGalleryCreated = onDocumentCreated(
-  { document: 'galleries/{gid}', region: REGION, memory: '1GiB', timeoutSeconds: 540, secrets: [MEGA, SMTP_CONNECTION_URI] },
+  {
+    document: 'galleries/{gid}',
+    region: REGION,
+    memory: '1GiB',
+    timeoutSeconds: 540,
+    secrets: [MEGA, SMTP_CONNECTION_URI]
+  },
   async (event) => {
     const gallery = event.data
     if (!gallery) return
@@ -94,8 +141,9 @@ export const onGalleryCreated = onDocumentCreated(
 const uploadPreview = (buffer: Buffer, publicId: string) =>
   new Promise<UploadApiResponse>((resolve, reject) =>
     cloudinary.uploader
-      .upload_stream({ public_id: publicId, overwrite: true, resource_type: 'image' }, (error, result) =>
-        result ? resolve(result) : reject(error)
+      .upload_stream(
+        { public_id: publicId, overwrite: true, resource_type: 'image' },
+        (error, result) => (result ? resolve(result) : reject(error))
       )
       .end(buffer)
   )
@@ -120,7 +168,10 @@ const notifyComplete = async (gid: string) => {
   )
 }
 
-export const makePreviews = onTaskDispatched<{ gid: string; photoIds: string[] }>(
+export const makePreviews = onTaskDispatched<{
+  gid: string
+  photoIds: string[]
+}>(
   {
     region: TASKS_REGION,
     retryConfig: { maxAttempts: MAX_ATTEMPTS },
@@ -133,23 +184,30 @@ export const makePreviews = onTaskDispatched<{ gid: string; photoIds: string[] }
     configureCloudinary()
     const db = getFirestore()
     const photos = db.collection(`galleries/${gid}/photos`)
-    const pending = (await db.getAll(...photoIds.map((id) => photos.doc(id)))).filter(
-      (photo) => photo.get('status') === 'pending'
-    )
+    const pending = (
+      await db.getAll(...photoIds.map((id) => photos.doc(id)))
+    ).filter((photo) => photo.get('status') === 'pending')
     if (!pending.length) return
     let complete = false
     let firstError: unknown
     const record = async (photoId: string, result: Preview | 'failed') => {
-      if ((await recordPhotoResult(gid, photoId, result)).complete) complete = true
+      if ((await recordPhotoResult(gid, photoId, result)).complete)
+        complete = true
     }
     try {
       await withMega(async (storage) => {
         for (const photo of pending) {
           let result: Preview | 'failed'
           try {
-            const original = await findNode(storage, photo.get('megaNodeId')).downloadBuffer({})
+            const original = await findNode(
+              storage,
+              photo.get('megaNodeId')
+            ).downloadBuffer({})
             const { buffer, width, height } = await renderPreview(original)
-            const { public_id } = await uploadPreview(buffer, `galleries/${gid}/${photo.id}`)
+            const { public_id } = await uploadPreview(
+              buffer,
+              `galleries/${gid}/${photo.id}`
+            )
             result = { previewPublicId: public_id, width, height }
           } catch (error) {
             console.error(`Preview failed for ${gid}/${photo.id}:`, error)
@@ -176,7 +234,11 @@ export const resetForRetry = (gid: string) => {
   const db = getFirestore()
   const galleryRef = db.doc(`galleries/${gid}`)
   return db.runTransaction(async (tx) => {
-    const unfinished = await tx.get(galleryRef.collection('photos').where('status', 'in', ['failed', 'pending']))
+    const unfinished = await tx.get(
+      galleryRef
+        .collection('photos')
+        .where('status', 'in', ['failed', 'pending'])
+    )
     if (unfinished.empty) return []
     unfinished.docs
       .filter((photo) => photo.get('status') === 'failed')
@@ -187,12 +249,19 @@ export const resetForRetry = (gid: string) => {
 }
 
 export const hasPhotos = async (gid: string) =>
-  !(await getFirestore().collection(`galleries/${gid}/photos`).limit(1).get()).empty
+  !(await getFirestore().collection(`galleries/${gid}/photos`).limit(1).get())
+    .empty
 
 export const retryPreviews = onCall<{ gid: string }>(
-  { region: REGION, memory: '1GiB', timeoutSeconds: 540, secrets: [MEGA, SMTP_CONNECTION_URI] },
+  {
+    region: REGION,
+    memory: '1GiB',
+    timeoutSeconds: 540,
+    secrets: [MEGA, SMTP_CONNECTION_URI]
+  },
   async ({ auth, data }) => {
-    if (auth?.token.role !== 'admin') throw new HttpsError('permission-denied', 'Admin only')
+    if (auth?.token.role !== 'admin')
+      throw new HttpsError('permission-denied', 'Admin only')
     const gallery = await getFirestore().doc(`galleries/${data.gid}`).get()
     const photographerId = auth.token.photographerId
     if (!photographerId || gallery.get('photographerId') !== photographerId) {

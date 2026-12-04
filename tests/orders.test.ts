@@ -1,10 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Timestamp } from 'firebase-admin/firestore'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  markPaid,
+  resetOrder,
+  retryDelivery,
+  submitOrder
+} from '@/app/actions/orders'
 import { adminDb } from '@/lib/firebase-admin'
 import { sendMail } from '@/lib/mail'
-import { requireUser } from '@/lib/session'
 import { validateSelection } from '@/lib/orders'
-import { markPaid, resetOrder, retryDelivery, submitOrder } from '@/app/actions/orders'
+import { requireUser } from '@/lib/session'
 
 vi.mock('@/lib/session', () => ({
   requireUser: vi.fn(async () => ({ uid: 'g', email: 'a@x.com' })),
@@ -46,15 +52,17 @@ const clear = async (name: string) => {
 }
 
 const seedOrder = (status: string, photographerId = 'pg1') =>
-  adminDb().doc('orders/g').set({
-    photographerId,
-    galleryId: 'g',
-    clientUid: 'g',
-    photoIds: ['p1'],
-    format: 'digital',
-    status,
-    createdAt: Timestamp.now()
-  })
+  adminDb()
+    .doc('orders/g')
+    .set({
+      photographerId,
+      galleryId: 'g',
+      clientUid: 'g',
+      photoIds: ['p1'],
+      format: 'digital',
+      status,
+      createdAt: Timestamp.now()
+    })
 
 beforeEach(async () => {
   vi.stubEnv('ADMIN_EMAIL', 'admin@example.com')
@@ -62,16 +70,38 @@ beforeEach(async () => {
   vi.mocked(requireUser).mockResolvedValue({ uid: 'g', email: 'a@x.com' })
   await Promise.all(['users', 'galleries', 'orders'].map(clear))
   const db = adminDb()
-  await db.doc('users/g').set({ photographerId: 'pg1', name: 'Ana <b>', email: 'a@x.com', phone: '1', createdAt: Timestamp.now() })
-  await db.doc('galleries/g').set({ photographerId: 'pg1', clientUid: 'g', status: 'ready', total: 3, done: 2, failed: 1, createdAt: Timestamp.now() })
+  await db.doc('users/g').set({
+    photographerId: 'pg1',
+    name: 'Ana <b>',
+    email: 'a@x.com',
+    phone: '1',
+    createdAt: Timestamp.now()
+  })
+  await db.doc('galleries/g').set({
+    photographerId: 'pg1',
+    clientUid: 'g',
+    status: 'ready',
+    total: 3,
+    done: 2,
+    failed: 1,
+    createdAt: Timestamp.now()
+  })
   const photo = (id: string, status: string) =>
-    db.doc(`galleries/g/photos/${id}`).set({ photographerId: 'pg1', fileName: `${id}.jpg`, path: id, status })
-  await Promise.all([photo('p1', 'done'), photo('p2', 'done'), photo('p3', 'failed')])
+    db
+      .doc(`galleries/g/photos/${id}`)
+      .set({ photographerId: 'pg1', fileName: `${id}.jpg`, path: id, status })
+  await Promise.all([
+    photo('p1', 'done'),
+    photo('p2', 'done'),
+    photo('p3', 'failed')
+  ])
 })
 
 describe('submitOrder', () => {
   it('creates a selected order and emails admin', async () => {
-    expect(await submitOrder('g', ['p1', 'p2'], 'print')).toEqual({ orderId: 'g' })
+    expect(await submitOrder('g', ['p1', 'p2'], 'print')).toEqual({
+      orderId: 'g'
+    })
     expect((await adminDb().doc('orders/g').get()).data()).toMatchObject({
       photographerId: 'pg1',
       clientUid: 'g',
@@ -86,21 +116,31 @@ describe('submitOrder', () => {
 
   it('rejects gallery of another client', async () => {
     vi.mocked(requireUser).mockResolvedValue({ uid: 'b', email: 'b@x.com' })
-    expect(await submitOrder('g', ['p1'], 'digital')).toEqual({ error: 'forbidden' })
+    expect(await submitOrder('g', ['p1'], 'digital')).toEqual({
+      error: 'forbidden'
+    })
     expect((await adminDb().doc('orders/g').get()).exists).toBe(false)
   })
 
   it('rejects when gallery is not ready', async () => {
     await adminDb().doc('galleries/g').update({ status: 'processing' })
-    expect(await submitOrder('g', ['p1'], 'digital')).toEqual({ error: 'not_ready' })
+    expect(await submitOrder('g', ['p1'], 'digital')).toEqual({
+      error: 'not_ready'
+    })
   })
 
   it('rejects invalid selections and a second order', async () => {
     expect(await submitOrder('g', [], 'digital')).toEqual({ error: 'empty' })
-    expect(await submitOrder('g', ['p3'], 'digital')).toEqual({ error: 'unknown_photo' })
-    expect(await submitOrder('g', ['p1', 'p1'], 'digital')).toEqual({ error: 'duplicate' })
+    expect(await submitOrder('g', ['p3'], 'digital')).toEqual({
+      error: 'unknown_photo'
+    })
+    expect(await submitOrder('g', ['p1', 'p1'], 'digital')).toEqual({
+      error: 'duplicate'
+    })
     await submitOrder('g', ['p1'], 'digital')
-    expect(await submitOrder('g', ['p2'], 'digital')).toEqual({ error: 'already_ordered' })
+    expect(await submitOrder('g', ['p2'], 'digital')).toEqual({
+      error: 'already_ordered'
+    })
   })
 
   it('two concurrent submits create one order', async () => {
@@ -110,17 +150,23 @@ describe('submitOrder', () => {
     ])
     const values = r.map((x) => (x.status === 'fulfilled' ? x.value : null))
     expect(values.filter((v) => v && 'orderId' in v)).toHaveLength(1)
-    expect(values.filter((v) => v && 'error' in v)).toEqual([{ error: 'already_ordered' }])
+    expect(values.filter((v) => v && 'error' in v)).toEqual([
+      { error: 'already_ordered' }
+    ])
   })
 })
 
 describe('admin order actions', () => {
-  const status = async () => (await adminDb().doc('orders/g').get()).data()?.status
+  const status = async () =>
+    (await adminDb().doc('orders/g').get()).data()?.status
 
   it('markPaid only from selected', async () => {
     await seedOrder('selected')
     await markPaid('g')
-    expect((await adminDb().doc('orders/g').get()).data()).toMatchObject({ status: 'paid', paidBy: 'admin' })
+    expect((await adminDb().doc('orders/g').get()).data()).toMatchObject({
+      status: 'paid',
+      paidBy: 'admin'
+    })
     await expect(markPaid('g')).rejects.toThrow()
   })
 

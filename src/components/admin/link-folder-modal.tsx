@@ -1,9 +1,10 @@
 'use client'
-import { useRef, useState } from 'react'
 import { httpsCallable } from 'firebase/functions'
-import { functions } from '@/lib/firebase'
+import { useRef, useState } from 'react'
+
 import { linkFolder } from '@/app/actions/galleries'
 import { useI18n } from '@/components/locale-provider'
+import { functions } from '@/lib/firebase'
 
 type Folder = { nodeId: string; name: string; imageCount: number }
 type Status = 'idle' | 'loading' | 'error' | 'done'

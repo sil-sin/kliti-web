@@ -1,4 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore'
+
 import { adminAuth, adminDb } from '../src/lib/firebase-admin'
 
 async function main() {

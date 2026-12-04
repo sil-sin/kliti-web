@@ -1,5 +1,6 @@
 'use server'
 import { cookies } from 'next/headers'
+
 import { adminAuth } from '@/lib/firebase-admin'
 
 const MAX_AGE_MS = 5 * 24 * 60 * 60 * 1000

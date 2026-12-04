@@ -1,14 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useAuth } from '@/context/AuthContext'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { sendEmailVerification } from 'firebase/auth'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+
 import { useI18n } from '@/components/locale-provider'
+import { useAuth } from '@/context/AuthContext'
 
 export default function Profile() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const router = useRouter()
   const { t } = useI18n()
 
@@ -24,8 +25,10 @@ export default function Profile() {
     try {
       await sendEmailVerification(user)
       setEmailSent(true)
-    } catch (e: any) {
-      setError(e.message || 'Failed to send verification email')
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : 'Failed to send verification email'
+      )
     }
   }
 

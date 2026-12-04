@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Jost } from 'next/font/google'
+import { ReactNode } from 'react'
+
 import './globals.css'
 
-import Navbar from '@/components/navbar/navbar'
 import Footer from '@/components/footer/footer'
-import { ReactNode, Suspense } from 'react'
-import { AuthProvider } from '@/context/AuthContext'
 import { LocaleProvider } from '@/components/locale-provider'
+import Navbar from '@/components/navbar/navbar'
+import { ShutterProvider } from '@/components/ui/shutter'
+import { AuthProvider } from '@/context/AuthContext'
 import { getDictionary } from '@/lib/i18n'
 import { getLocale, getT } from '@/lib/locale'
 
@@ -40,12 +42,16 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
-      <body className={`${jost.variable} ${cormorant.variable} bg-background font-sans text-foreground text-[17px] leading-relaxed`}>
+      <body
+        className={`${jost.variable} ${cormorant.variable} bg-background font-sans text-foreground text-[17px] leading-relaxed`}
+      >
         <LocaleProvider locale={locale} t={t}>
           <AuthProvider>
-            <Navbar />
-            <Suspense fallback={<div className="min-h-[60svh]" />}>{children}</Suspense>
-            <Footer />
+            <ShutterProvider>
+              <Navbar />
+              {children}
+              <Footer />
+            </ShutterProvider>
           </AuthProvider>
         </LocaleProvider>
       </body>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { collectFiles, findFolders, isImage, isVideo } from '../src/files'
 import type { TreeNode } from '../src/files'
 
@@ -12,10 +13,23 @@ describe('files', () => {
 
   it('collects files recursively and skips Selected', () => {
     const tree = {
-      nodeId: 'r', name: 'Ana', directory: true, children: [
+      nodeId: 'r',
+      name: 'Ana',
+      directory: true,
+      children: [
         { nodeId: '1', name: 'a.jpg', directory: false },
-        { nodeId: 'c', name: 'Ceremony', directory: true, children: [{ nodeId: '2', name: 'b.png', directory: false }] },
-        { nodeId: 's', name: 'Selected', directory: true, children: [{ nodeId: '3', name: 'c.jpg', directory: false }] }
+        {
+          nodeId: 'c',
+          name: 'Ceremony',
+          directory: true,
+          children: [{ nodeId: '2', name: 'b.png', directory: false }]
+        },
+        {
+          nodeId: 's',
+          name: 'Selected',
+          directory: true,
+          children: [{ nodeId: '3', name: 'c.jpg', directory: false }]
+        }
       ]
     }
     expect(collectFiles(tree, isImage)).toEqual([
@@ -25,15 +39,25 @@ describe('files', () => {
   })
 
   describe('findFolders', () => {
-    const dir = (nodeId: string, name: string, children: TreeNode[] = []): TreeNode => ({ nodeId, name, directory: true, children })
+    const dir = (
+      nodeId: string,
+      name: string,
+      children: TreeNode[] = []
+    ): TreeNode => ({ nodeId, name, directory: true, children })
     const root = dir('r', 'root', [
-      dir('w', 'Weddings', [dir('y', '2026', [dir('a', 'Ana')]), dir('s', 'Selected', [dir('x', 'Ana Selected')])]),
+      dir('w', 'Weddings', [
+        dir('y', '2026', [dir('a', 'Ana')]),
+        dir('s', 'Selected', [dir('x', 'Ana Selected')])
+      ]),
       dir('b', 'Anabel'),
       { nodeId: 'f', name: 'ana.jpg', directory: false }
     ])
 
     it('finds nested folders case-insensitively, skipping Selected and files', () => {
-      expect(findFolders(root, 'ANA', 20).map((n) => n.nodeId)).toEqual(['a', 'b'])
+      expect(findFolders(root, 'ANA', 20).map((n) => n.nodeId)).toEqual([
+        'a',
+        'b'
+      ])
     })
 
     it('respects the limit', () => {

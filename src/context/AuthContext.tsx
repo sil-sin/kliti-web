@@ -1,13 +1,6 @@
 // src/context/AuthContext.tsx
 'use client'
 import {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState
-} from 'react'
-import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -18,9 +11,17 @@ import {
   updateProfile,
   User
 } from 'firebase/auth'
-import { auth } from '@/lib/firebase'
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState
+} from 'react'
+
 import { clearSession, createSession } from '@/app/actions/session'
 import { ensureUserRecord } from '@/app/actions/users'
+import { auth } from '@/lib/firebase'
 
 type AuthContextType = {
   user: User | null

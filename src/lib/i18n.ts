@@ -2,7 +2,11 @@ export const locales = ['sq', 'it', 'en'] as const
 export type Locale = (typeof locales)[number]
 export const defaultLocale: Locale = 'sq'
 
-export const dateLocales: Record<Locale, string> = { sq: 'sq-AL', it: 'it-IT', en: 'en-GB' }
+export const dateLocales: Record<Locale, string> = {
+  sq: 'sq-AL',
+  it: 'it-IT',
+  en: 'en-GB'
+}
 
 const en = {
   meta: {
@@ -40,19 +44,35 @@ const en = {
     groups: {
       weddings: {
         name: 'Weddings',
-        points: ['From getting ready to the last dance', 'A team of photographers and videographers', 'Files, prints or a CD']
+        points: [
+          'From getting ready to the last dance',
+          'A team of photographers and videographers',
+          'Files, prints or a CD'
+        ]
       },
       engagements: {
         name: 'Engagements',
-        points: ['Engagement parties', 'Portraits of the two of you', 'Photo and film']
+        points: [
+          'Engagement parties',
+          'Portraits of the two of you',
+          'Photo and film'
+        ]
       },
       events: {
         name: 'Events',
-        points: ['Birthdays, baptisms and parties', 'Photo and film', 'Drone when the place allows it']
+        points: [
+          'Birthdays, baptisms and parties',
+          'Photo and film',
+          'Drone when the place allows it'
+        ]
       },
       videoclips: {
         name: 'Videoclips',
-        points: ['Music videos', 'Wedding films and promos', 'Filmed and edited by Klidjon']
+        points: [
+          'Music videos',
+          'Wedding films and promos',
+          'Filmed and edited by Klidjon'
+        ]
       }
     },
     soon: 'New work is on the way.'
@@ -69,7 +89,10 @@ const en = {
         a: 'Yes. Our team covers photo, film and drone together, with the latest cameras, so you plan everything with us in one place.'
       },
       { q: 'When do I pay?', a: 'In cash, after you have chosen your photos.' },
-      { q: 'How do I receive my photos?', a: 'As files, as prints or on a CD. The originals are yours to keep.' }
+      {
+        q: 'How do I receive my photos?',
+        a: 'As files, as prints or on a CD. The originals are yours to keep.'
+      }
     ]
   },
   booking: {
@@ -108,7 +131,8 @@ const en = {
     ],
     role: 'Founder of Klid Film',
     processHeading: 'How booking works',
-    processText: 'Everything happens on WhatsApp and on this site. You pay in cash once you have chosen your photos.',
+    processText:
+      'Everything happens on WhatsApp and on this site. You pay in cash once you have chosen your photos.',
     stages: [
       {
         when: 'Before the wedding',
@@ -189,14 +213,16 @@ const en = {
     copyLinkFor: 'Copy delivery link for {name}',
     copied: 'Copied',
     working: 'Working…',
-    actionError: 'Action failed. Try again.',
+    actionError: 'Action failed. Try again.'
   },
   gallery: {
     title: 'Your gallery',
     notReady: 'Your gallery is not ready yet.',
     processing: 'Your photos are being prepared. We will email you.',
-    failed: 'Something went wrong while preparing your photos. Klidi will contact you.',
-    selected: 'Pay Klidi by cash or bank transfer. You will get the download link by email once paid.',
+    failed:
+      'Something went wrong while preparing your photos. Klidi will contact you.',
+    selected:
+      'Pay Klidi by cash or bank transfer. You will get the download link by email once paid.',
     paid: 'Payment received. Your photos are being delivered and you will get the download link by email.',
     delivered: 'Your photos are ready.',
     download: 'Download your photos',
@@ -211,16 +237,29 @@ const en = {
     submitting: 'Sending…',
     toggle: 'Select photo {name}',
     profileLink: 'Open my gallery',
+    select: 'Select',
+    selectedOne: 'Selected',
+    open: 'Open photo {name}',
     errors: {
       empty: 'Select at least one photo.',
-      unknown_photo: 'One of the photos is not available. Reload the page and try again.',
+      unknown_photo:
+        'One of the photos is not available. Reload the page and try again.',
       duplicate: 'A photo was selected twice. Reload the page and try again.',
       not_ready: 'Your gallery is not ready yet.',
       already_ordered: 'You already sent your selection.',
       forbidden: 'This gallery is not yours.',
       generic: 'Sending failed. Try again.'
     }
-  }
+  },
+  lightbox: {
+    dialog: 'Photo viewer',
+    open: 'Open photo: {alt}',
+    close: 'Close',
+    previous: 'Previous photo',
+    next: 'Next photo',
+    counter: '{i} / {n}'
+  },
+  loading: 'Loading…'
 }
 
 export type Dictionary = typeof en
@@ -261,7 +300,11 @@ const sq: Dictionary = {
     groups: {
       weddings: {
         name: 'Dasma',
-        points: ['Nga përgatitjet deri te vallja e fundit', 'Ekip fotografësh dhe videografësh', 'Skedarë, printime ose CD']
+        points: [
+          'Nga përgatitjet deri te vallja e fundit',
+          'Ekip fotografësh dhe videografësh',
+          'Skedarë, printime ose CD'
+        ]
       },
       engagements: {
         name: 'Fejesa',
@@ -269,11 +312,19 @@ const sq: Dictionary = {
       },
       events: {
         name: 'Evente',
-        points: ['Ditëlindje, pagëzime dhe festa', 'Foto dhe video', 'Dron kur vendi e lejon']
+        points: [
+          'Ditëlindje, pagëzime dhe festa',
+          'Foto dhe video',
+          'Dron kur vendi e lejon'
+        ]
       },
       videoclips: {
         name: 'Videoklipe',
-        points: ['Videoklipe muzikore', 'Filma dasme dhe promo', 'Xhiruar dhe montuar nga Klidjoni']
+        points: [
+          'Videoklipe muzikore',
+          'Filma dasme dhe promo',
+          'Xhiruar dhe montuar nga Klidjoni'
+        ]
       }
     },
     soon: 'Punë të reja po vijnë së shpejti.'
@@ -290,12 +341,16 @@ const sq: Dictionary = {
         a: 'Po. Ekipi ynë mbulon foto, video dhe dron së bashku, me kamerat më të fundit, ndaj gjithçka e planifikoni me ne në një vend.'
       },
       { q: 'Kur paguaj?', a: 'Me para në dorë, pasi të keni zgjedhur fotot.' },
-      { q: 'Si i marr fotot?', a: 'Si skedarë, të printuara ose në CD. Origjinalet mbeten tuajat.' }
+      {
+        q: 'Si i marr fotot?',
+        a: 'Si skedarë, të printuara ose në CD. Origjinalet mbeten tuajat.'
+      }
     ]
   },
   booking: {
     heading: 'Rezervoni datën',
-    message: 'Përshëndetje Klidjon, jam {name}. A jeni i lirë më {date} për një dasmë?',
+    message:
+      'Përshëndetje Klidjon, jam {name}. A jeni i lirë më {date} për një dasmë?',
     yourName: '[emri juaj]',
     yourDate: '[data juaj]',
     nameLabel: 'Emri juaj',
@@ -329,7 +384,8 @@ const sq: Dictionary = {
     ],
     role: 'Themelues i Klid Film',
     processHeading: 'Si funksionon rezervimi',
-    processText: 'Gjithçka bëhet në WhatsApp dhe në këtë faqe. Paguani me para në dorë pasi të keni zgjedhur fotot.',
+    processText:
+      'Gjithçka bëhet në WhatsApp dhe në këtë faqe. Paguani me para në dorë pasi të keni zgjedhur fotot.',
     stages: [
       {
         when: 'Para dasmës',
@@ -351,11 +407,17 @@ const sq: Dictionary = {
         rows: [
           { what: 'Hapet galeria juaj private', time: 'online' },
           { what: 'Zgjidhni fotot dhe formatin', time: 'me ritmin tuaj' },
-          { what: 'Paguani dhe merrni origjinalet', time: 'në të njëjtën vizitë' }
+          {
+            what: 'Paguani dhe merrni origjinalet',
+            time: 'në të njëjtën vizitë'
+          }
         ]
       }
     ],
-    processFoot: ['Fotot tuaja si skedarë, printime ose CD', 'tuajat përgjithmonë']
+    processFoot: [
+      'Fotot tuaja si skedarë, printime ose CD',
+      'tuajat përgjithmonë'
+    ]
   },
   contact: {
     title: 'Flisni me Klidjonin për dasmën tuaj',
@@ -410,14 +472,16 @@ const sq: Dictionary = {
     copyLinkFor: 'Kopjo lidhjen e dorëzimit për {name}',
     copied: 'U kopjua',
     working: 'Po punohet…',
-    actionError: 'Veprimi dështoi. Provoni përsëri.',
+    actionError: 'Veprimi dështoi. Provoni përsëri.'
   },
   gallery: {
     title: 'Galeria juaj',
     notReady: 'Galeria juaj nuk është gati ende.',
     processing: 'Fotot tuaja po përgatiten. Do t’ju njoftojmë me email.',
-    failed: 'Diçka shkoi keq gjatë përgatitjes së fotove. Klidi do t’ju kontaktojë.',
-    selected: 'Paguani Klidin me para në dorë ose me transfertë bankare. Lidhjen e shkarkimit do ta merrni me email sapo të paguani.',
+    failed:
+      'Diçka shkoi keq gjatë përgatitjes së fotove. Klidi do t’ju kontaktojë.',
+    selected:
+      'Paguani Klidin me para në dorë ose me transfertë bankare. Lidhjen e shkarkimit do ta merrni me email sapo të paguani.',
     paid: 'Pagesa u pranua. Fotot po dorëzohen dhe lidhjen e shkarkimit do ta merrni me email.',
     delivered: 'Fotot tuaja janë gati.',
     download: 'Shkarkoni fotot',
@@ -432,16 +496,30 @@ const sq: Dictionary = {
     submitting: 'Po dërgohet…',
     toggle: 'Zgjidh foton {name}',
     profileLink: 'Hap galerinë time',
+    select: 'Zgjidh',
+    selectedOne: 'E zgjedhur',
+    open: 'Hap foton {name}',
     errors: {
       empty: 'Zgjidhni të paktën një foto.',
-      unknown_photo: 'Një nga fotot nuk është e disponueshme. Rifreskoni faqen dhe provoni përsëri.',
-      duplicate: 'Një foto u zgjodh dy herë. Rifreskoni faqen dhe provoni përsëri.',
+      unknown_photo:
+        'Një nga fotot nuk është e disponueshme. Rifreskoni faqen dhe provoni përsëri.',
+      duplicate:
+        'Një foto u zgjodh dy herë. Rifreskoni faqen dhe provoni përsëri.',
       not_ready: 'Galeria juaj nuk është gati ende.',
       already_ordered: 'E keni dërguar tashmë zgjedhjen.',
       forbidden: 'Kjo galeri nuk është e juaja.',
       generic: 'Dërgimi dështoi. Provoni përsëri.'
     }
-  }
+  },
+  lightbox: {
+    dialog: 'Shikuesi i fotove',
+    open: 'Hap foton: {alt}',
+    close: 'Mbyll',
+    previous: 'Foto e mëparshme',
+    next: 'Foto tjetër',
+    counter: '{i} / {n}'
+  },
+  loading: 'Duke u ngarkuar…'
 }
 
 const it: Dictionary = {
@@ -480,7 +558,11 @@ const it: Dictionary = {
     groups: {
       weddings: {
         name: 'Matrimoni',
-        points: ["Dalla preparazione all'ultimo ballo", 'Un team di fotografi e videomaker', 'File, stampe o CD']
+        points: [
+          "Dalla preparazione all'ultimo ballo",
+          'Un team di fotografi e videomaker',
+          'File, stampe o CD'
+        ]
       },
       engagements: {
         name: 'Fidanzamenti',
@@ -488,11 +570,19 @@ const it: Dictionary = {
       },
       events: {
         name: 'Eventi',
-        points: ['Compleanni, battesimi e feste', 'Foto e video', 'Drone quando il luogo lo permette']
+        points: [
+          'Compleanni, battesimi e feste',
+          'Foto e video',
+          'Drone quando il luogo lo permette'
+        ]
       },
       videoclips: {
         name: 'Videoclip',
-        points: ['Videoclip musicali', 'Film di matrimonio e promo', 'Girati e montati da Klidjon']
+        points: [
+          'Videoclip musicali',
+          'Film di matrimonio e promo',
+          'Girati e montati da Klidjon'
+        ]
       }
     },
     soon: 'Nuovi lavori in arrivo.'
@@ -509,12 +599,16 @@ const it: Dictionary = {
         a: 'Sì. Il nostro team si occupa insieme di foto, video e drone, con le attrezzature più recenti, così organizzate tutto con noi.'
       },
       { q: 'Quando si paga?', a: 'In contanti, dopo aver scelto le foto.' },
-      { q: 'Come ricevo le foto?', a: 'Come file, stampate o su CD. Gli originali restano vostri.' }
+      {
+        q: 'Come ricevo le foto?',
+        a: 'Come file, stampate o su CD. Gli originali restano vostri.'
+      }
     ]
   },
   booking: {
     heading: 'Prenota la data',
-    message: 'Ciao Klidjon, sono {name}. Sei libero il {date} per un matrimonio?',
+    message:
+      'Ciao Klidjon, sono {name}. Sei libero il {date} per un matrimonio?',
     yourName: '[il vostro nome]',
     yourDate: '[la vostra data]',
     nameLabel: 'Il vostro nome',
@@ -548,13 +642,17 @@ const it: Dictionary = {
     ],
     role: 'Fondatore di Klid Film',
     processHeading: 'Come funziona la prenotazione',
-    processText: 'Tutto avviene su WhatsApp e su questo sito. Pagate in contanti dopo aver scelto le foto.',
+    processText:
+      'Tutto avviene su WhatsApp e su questo sito. Pagate in contanti dopo aver scelto le foto.',
     stages: [
       {
         when: 'Prima del matrimonio',
         rows: [
           { what: 'Inviate la data su WhatsApp', time: 'un messaggio' },
-          { what: 'Organizziamo la giornata insieme', time: 'chiamata o incontro' }
+          {
+            what: 'Organizziamo la giornata insieme',
+            time: 'chiamata o incontro'
+          }
         ]
       },
       {
@@ -570,7 +668,10 @@ const it: Dictionary = {
         rows: [
           { what: 'Si apre la vostra galleria privata', time: 'online' },
           { what: 'Scegliete foto e formato', time: 'con calma' },
-          { what: 'Pagate e ricevete gli originali', time: 'nella stessa visita' }
+          {
+            what: 'Pagate e ricevete gli originali',
+            time: 'nella stessa visita'
+          }
         ]
       }
     ],
@@ -629,14 +730,16 @@ const it: Dictionary = {
     copyLinkFor: 'Copia il link di consegna per {name}',
     copied: 'Copiato',
     working: 'In corso…',
-    actionError: 'Azione fallita. Riprovate.',
+    actionError: 'Azione fallita. Riprovate.'
   },
   gallery: {
     title: 'La vostra galleria',
     notReady: 'La vostra galleria non è ancora pronta.',
     processing: 'Le vostre foto sono in preparazione. Vi avviseremo via email.',
-    failed: 'Qualcosa è andato storto nella preparazione delle foto. Klidi vi contatterà.',
-    selected: 'Pagate Klidi in contanti o con bonifico. Riceverete il link per il download via email appena pagato.',
+    failed:
+      'Qualcosa è andato storto nella preparazione delle foto. Klidi vi contatterà.',
+    selected:
+      'Pagate Klidi in contanti o con bonifico. Riceverete il link per il download via email appena pagato.',
     paid: 'Pagamento ricevuto. Le foto sono in consegna e riceverete il link per il download via email.',
     delivered: 'Le vostre foto sono pronte.',
     download: 'Scarica le foto',
@@ -651,16 +754,30 @@ const it: Dictionary = {
     submitting: 'Invio in corso…',
     toggle: 'Seleziona la foto {name}',
     profileLink: 'Apri la mia galleria',
+    select: 'Seleziona',
+    selectedOne: 'Selezionata',
+    open: 'Apri la foto {name}',
     errors: {
       empty: 'Selezionate almeno una foto.',
-      unknown_photo: 'Una delle foto non è disponibile. Ricaricate la pagina e riprovate.',
-      duplicate: 'Una foto è stata selezionata due volte. Ricaricate la pagina e riprovate.',
+      unknown_photo:
+        'Una delle foto non è disponibile. Ricaricate la pagina e riprovate.',
+      duplicate:
+        'Una foto è stata selezionata due volte. Ricaricate la pagina e riprovate.',
       not_ready: 'La vostra galleria non è ancora pronta.',
       already_ordered: 'Avete già inviato la selezione.',
       forbidden: 'Questa galleria non è vostra.',
       generic: 'Invio fallito. Riprovate.'
     }
-  }
+  },
+  lightbox: {
+    dialog: 'Visualizzatore di foto',
+    open: 'Apri la foto: {alt}',
+    close: 'Chiudi',
+    previous: 'Foto precedente',
+    next: 'Foto successiva',
+    counter: '{i} / {n}'
+  },
+  loading: 'Caricamento…'
 }
 
 const dictionaries: Record<Locale, Dictionary> = { sq, it, en }

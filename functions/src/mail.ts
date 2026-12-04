@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+
 import { DEFAULT_FROM, SMTP_CONNECTION_URI } from './config'
 
 export const sendMail = async (

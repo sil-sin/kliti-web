@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+
 import { listClients } from '@/app/actions/galleries'
 import ClientRow from '@/components/admin/client-row'
 import { getT } from '@/lib/locale'
@@ -30,7 +31,11 @@ const AdminDashboard = async () => {
             <thead className="border-b bg-gray-100">
               <tr>
                 {columns.map((column) => (
-                  <th key={column} scope="col" className="px-4 py-3 font-semibold">
+                  <th
+                    key={column}
+                    scope="col"
+                    className="px-4 py-3 font-semibold"
+                  >
                     {column}
                   </th>
                 ))}
@@ -39,7 +44,10 @@ const AdminDashboard = async () => {
             <tbody>
               {clients.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length} className="px-4 py-8 text-center">
+                  <td
+                    colSpan={columns.length}
+                    className="px-4 py-8 text-center"
+                  >
                     {t.admin.empty}
                   </td>
                 </tr>
