@@ -6,10 +6,10 @@ import { linkFolder } from '@/app/actions/galleries'
 import { useI18n } from '@/components/locale-provider'
 import { functions } from '@/lib/firebase'
 
-type Folder = { nodeId: string; name: string; imageCount: number }
+type Folder = { nodeId: string; name: string; path: string; imageCount: number }
 type Status = 'idle' | 'loading' | 'error' | 'done'
 
-const listMegaFolders = httpsCallable<{ query: string }, Folder[]>(
+const listMegaFolders = httpsCallable<void, Folder[]>(
   functions,
   'listMegaFolders'
 )
@@ -25,38 +25,29 @@ const LinkFolderModal = ({
 }) => {
   const { t } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const request = useRef(0)
   const [folders, setFolders] = useState<Folder[]>([])
   const [status, setStatus] = useState<Status>('idle')
+  const [query, setQuery] = useState('')
   const [linkFailed, setLinkFailed] = useState(false)
   const [linking, setLinking] = useState(false)
 
-  const search = async (query: string) => {
-    const id = ++request.current
+  const needle = query.trim().toLowerCase()
+  const shown = needle
+    ? folders.filter((folder) => folder.path.toLowerCase().includes(needle))
+    : folders
+
+  const open = async () => {
+    dialog.current?.showModal()
     setLinkFailed(false)
+    if (status === 'loading' || status === 'done') return
     setStatus('loading')
     try {
-      const { data } = await listMegaFolders({ query })
-      if (id !== request.current) return
+      const { data } = await listMegaFolders()
       setFolders(data)
       setStatus('done')
     } catch {
-      if (id === request.current) setStatus('error')
+      setStatus('error')
     }
-  }
-
-  const handleChange = (query: string) => {
-    clearTimeout(timer.current)
-    setLinkFailed(false)
-    const trimmed = query.trim()
-    if (!trimmed) {
-      request.current++
-      setFolders([])
-      setStatus('idle')
-      return
-    }
-    timer.current = setTimeout(() => search(trimmed), 300)
   }
 
   const pick = async (folder: Folder) => {
@@ -78,7 +69,7 @@ const LinkFolderModal = ({
       ? t.admin.searching
       : status === 'error'
         ? t.admin.searchError
-        : status === 'done' && folders.length === 0
+        : status === 'done' && shown.length === 0
           ? t.admin.noResults
           : linkFailed
             ? t.admin.linkError
@@ -88,7 +79,7 @@ const LinkFolderModal = ({
     <>
       <button
         type="button"
-        onClick={() => dialog.current?.showModal()}
+        onClick={open}
         aria-label={t.admin.linkFolderFor.replace('{name}', clientName)}
         className="rounded-full bg-primary px-4 py-2 text-[15px] text-white transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100"
       >
@@ -107,7 +98,8 @@ const LinkFolderModal = ({
           <input
             type="search"
             autoComplete="off"
-            onChange={(e) => handleChange(e.target.value)}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             className="rounded border border-primary/30 px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100"
           />
         </label>
@@ -115,7 +107,7 @@ const LinkFolderModal = ({
           {message}
         </p>
         <ul className="mt-2 grid max-h-72 gap-1 overflow-y-auto">
-          {folders.map((folder) => (
+          {shown.map((folder) => (
             <li key={folder.nodeId}>
               <button
                 type="button"
@@ -123,7 +115,7 @@ const LinkFolderModal = ({
                 disabled={linking}
                 className="flex w-full items-center justify-between gap-4 rounded px-3 py-2 text-left text-[15px] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-gold-100 disabled:opacity-60"
               >
-                <span>{folder.name}</span>
+                <span>{folder.path}</span>
                 <span className="opacity-70">
                   {t.admin.images.replace('{count}', String(folder.imageCount))}
                 </span>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { collectFiles, findFolders, isImage, isVideo } from '../src/files'
+import { collectFiles, isImage, isVideo, listFolders } from '../src/files'
 import type { TreeNode } from '../src/files'
 
 describe('files', () => {
@@ -38,7 +38,7 @@ describe('files', () => {
     ])
   })
 
-  describe('findFolders', () => {
+  describe('listFolders', () => {
     const dir = (
       nodeId: string,
       name: string,
@@ -53,15 +53,15 @@ describe('files', () => {
       { nodeId: 'f', name: 'ana.jpg', directory: false }
     ])
 
-    it('finds nested folders case-insensitively, skipping Selected and files', () => {
-      expect(findFolders(root, 'ANA', 20).map((n) => n.nodeId)).toEqual([
-        'a',
-        'b'
+    it('lists every folder with its path, skipping Selected and files', () => {
+      expect(
+        listFolders(root).map(({ node, path }) => [node.nodeId, path])
+      ).toEqual([
+        ['w', 'Weddings'],
+        ['y', 'Weddings/2026'],
+        ['a', 'Weddings/2026/Ana'],
+        ['b', 'Anabel']
       ])
-    })
-
-    it('respects the limit', () => {
-      expect(findFolders(root, 'ana', 1).map((n) => n.nodeId)).toEqual(['a'])
     })
   })
 })

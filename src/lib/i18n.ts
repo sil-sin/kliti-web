@@ -1,4 +1,4 @@
-export const locales = ['sq', 'it', 'en'] as const
+export const locales = ['sq', 'en', 'it'] as const
 export type Locale = (typeof locales)[number]
 export const defaultLocale: Locale = 'sq'
 
@@ -75,7 +75,8 @@ const en = {
         ]
       }
     },
-    soon: 'New work is on the way.'
+    soon: 'New work is on the way.',
+    count: '{n} photos'
   },
   faq: {
     heading: 'Questions',
@@ -194,10 +195,10 @@ const en = {
     retrying: 'Retrying…',
     retryError: 'Retry failed. Try again.',
     linkTitle: 'Link a Mega folder',
-    search: 'Search Mega folders',
-    searching: 'Searching…',
+    search: 'Filter folders',
+    searching: 'Loading folders…',
     noResults: 'No folders found',
-    searchError: 'Search failed. Try again.',
+    searchError: 'Could not load folders. Close and try again.',
     images: '{count} images',
     close: 'Close',
     linkError: 'Linking failed. Try again.',
@@ -327,7 +328,8 @@ const sq: Dictionary = {
         ]
       }
     },
-    soon: 'Punë të reja po vijnë së shpejti.'
+    soon: 'Punë të reja po vijnë së shpejti.',
+    count: '{n} foto'
   },
   faq: {
     heading: 'Pyetje',
@@ -453,10 +455,10 @@ const sq: Dictionary = {
     retrying: 'Po provohet…',
     retryError: 'Provimi dështoi. Provoni përsëri.',
     linkTitle: 'Lidh një dosje Mega',
-    search: 'Kërko dosje Mega',
-    searching: 'Po kërkohet…',
+    search: 'Filtro dosjet',
+    searching: 'Po ngarkohen dosjet…',
     noResults: 'Nuk u gjet asnjë dosje',
-    searchError: 'Kërkimi dështoi. Provoni përsëri.',
+    searchError: 'Dosjet nuk u ngarkuan. Mbylleni dhe provoni përsëri.',
     images: '{count} foto',
     close: 'Mbyll',
     linkError: 'Lidhja dështoi. Provoni përsëri.',
@@ -585,7 +587,8 @@ const it: Dictionary = {
         ]
       }
     },
-    soon: 'Nuovi lavori in arrivo.'
+    soon: 'Nuovi lavori in arrivo.',
+    count: '{n} foto'
   },
   faq: {
     heading: 'Domande',
@@ -711,10 +714,10 @@ const it: Dictionary = {
     retrying: 'Nuovo tentativo…',
     retryError: 'Tentativo fallito. Riprovate.',
     linkTitle: 'Collega una cartella Mega',
-    search: 'Cerca cartelle Mega',
-    searching: 'Ricerca in corso…',
+    search: 'Filtra cartelle',
+    searching: 'Caricamento cartelle…',
     noResults: 'Nessuna cartella trovata',
-    searchError: 'Ricerca fallita. Riprovate.',
+    searchError: 'Impossibile caricare le cartelle. Chiudete e riprovate.',
     images: '{count} foto',
     close: 'Chiudi',
     linkError: 'Collegamento fallito. Riprovate.',

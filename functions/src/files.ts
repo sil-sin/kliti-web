@@ -34,21 +34,12 @@ export const collectFiles = (
       : []
   })
 
-export const findFolders = (
+export const listFolders = (
   node: TreeNode,
-  query: string,
-  limit: number
-): TreeNode[] => {
-  const needle = query.toLowerCase()
-  const found: TreeNode[] = []
-  const walk = (parent: TreeNode) => {
-    for (const child of parent.children ?? []) {
-      if (found.length >= limit) return
-      if (!child.directory || child.name === 'Selected') continue
-      if (child.name.toLowerCase().includes(needle)) found.push(child)
-      walk(child)
-    }
-  }
-  walk(node)
-  return found
-}
+  path = ''
+): { node: TreeNode; path: string }[] =>
+  (node.children ?? []).flatMap((child) => {
+    if (!child.directory || child.name === 'Selected') return []
+    const childPath = path ? `${path}/${child.name}` : child.name
+    return [{ node: child, path: childPath }, ...listFolders(child, childPath)]
+  })

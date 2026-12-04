@@ -10,7 +10,7 @@ const CategoryTabs = ({ tabs, label }: { tabs: Tab[]; label: string }) => {
   const { navigate } = useShutter()
 
   return (
-    <nav aria-label={label} className="mb-16 flex flex-wrap gap-2">
+    <nav aria-label={label} className="mb-20 flex flex-wrap gap-x-9 gap-y-3">
       {tabs.map(({ href, name, current }) => (
         <NextLink
           key={href}
@@ -30,10 +30,10 @@ const CategoryTabs = ({ tabs, label }: { tabs: Tab[]; label: string }) => {
             navigate(href)
           }}
           className={classNames(
-            'rounded-full px-5 py-2 text-[15px] transition-colors',
+            'border-b pb-1.5 text-[14px] uppercase tracking-[0.16em] transition-colors',
             current
-              ? 'bg-primary text-white'
-              : 'bg-secondary text-primary hover:bg-secondary-dark'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-neutral-500 hover:text-primary'
           )}
         >
           {name}

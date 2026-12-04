@@ -6,24 +6,28 @@ const PortfolioGrid = async ({ groups }: { groups: PortfolioGroup[] }) => {
   const { albums } = await getT()
 
   return (
-    <div className="space-y-24">
+    <div className="space-y-32">
       {groups.map(({ slug, photos }) => (
         <section key={slug} aria-labelledby={`group-${slug}`}>
-          {photos.length ? (
-            <PhotoGrid slug={slug} photos={photos} />
-          ) : (
-            <p className="bg-secondary px-6 py-16 text-center text-lg">
-              {albums.soon}
+          <div className="mb-10 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-secondary-dark pb-5">
+            <h2
+              id={`group-${slug}`}
+              className="font-serif text-[clamp(2.75rem,6vw,5rem)] font-light leading-none"
+            >
+              {albums.groups[slug].name}
+            </h2>
+            <p className="text-[15px] text-neutral-600">
+              {photos.length
+                ? albums.count.replace('{n}', String(photos.length))
+                : albums.soon}
             </p>
-          )}
-          <h2 id={`group-${slug}`} className="mt-8 text-h font-light">
-            {albums.groups[slug].name}
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-x-8 gap-y-1">
-            {albums.groups[slug].points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
+            <ul className="flex w-full flex-wrap gap-x-8 gap-y-1 text-[15px] text-neutral-600">
+              {albums.groups[slug].points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </div>
+          {photos.length > 0 && <PhotoGrid slug={slug} photos={photos} />}
         </section>
       ))}
     </div>

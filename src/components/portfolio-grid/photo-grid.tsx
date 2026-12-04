@@ -13,8 +13,8 @@ const PhotoGrid = ({ slug, photos }: { slug: string; photos: Photo[] }) => {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        {items.map(({ id, src, alt }, i) => (
+      <div className="columns-2 gap-4 md:columns-3 lg:columns-4">
+        {items.map(({ id, src, alt, width, height }, i) => (
           <button
             key={id}
             type="button"
@@ -22,14 +22,15 @@ const PhotoGrid = ({ slug, photos }: { slug: string; photos: Photo[] }) => {
             data-lightbox={`${slug}-${id}`}
             aria-label={t.lightbox.open.replace('{alt}', alt)}
             onClick={() => setIndex(i)}
-            className="group relative aspect-[4/5] cursor-zoom-in overflow-hidden bg-secondary"
+            className="group mb-4 block w-full cursor-zoom-in break-inside-avoid overflow-hidden bg-secondary"
           >
             <Image
               src={src}
               alt=""
-              fill
-              sizes="(min-width: 1024px) 25vw, 50vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              width={width}
+              height={height}
+              sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+              className="h-auto w-full transition-transform duration-700 group-hover:scale-[1.03]"
             />
           </button>
         ))}
