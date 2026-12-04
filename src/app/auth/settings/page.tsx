@@ -31,7 +31,7 @@ import {
 } from '@/lib/validations/user'
 
 export default function SettingsPage() {
-  const { user, logout } = useAuth()
+  const { user, loading: authLoading, logout } = useAuth()
   const router = useRouter()
   const { t } = useI18n()
   const s = t.settings
@@ -73,6 +73,7 @@ export default function SettingsPage() {
   })
 
   useEffect(() => {
+    if (authLoading) return
     if (!user) {
       router.push('/auth')
       return
@@ -87,7 +88,7 @@ export default function SettingsPage() {
       instagram: '',
       facebook: ''
     })
-  }, [user, router, resetSettings])
+  }, [authLoading, user, router, resetSettings])
 
   const onSubmitSettings = async (data: UserSettingsFormData) => {
     setLoading(true)

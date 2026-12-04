@@ -26,6 +26,8 @@ import { auth } from '@/lib/firebase'
 type AuthContextType = {
   user: User | null
   loading: boolean
+  // true while login, signup or Google sign-in creates the session
+  signingIn: boolean
   login: (
     email: string,
     password: string
@@ -51,6 +53,18 @@ const AuthContext = createContext<AuthContextType>({} as AuthContextType)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [signingIn, setSigningIn] = useState(false)
+
+  const whileSigningIn =
+    <Args extends unknown[], Result>(run: (...args: Args) => Promise<Result>) =>
+    async (...args: Args) => {
+      setSigningIn(true)
+      try {
+        return await run(...args)
+      } finally {
+        setSigningIn(false)
+      }
+    }
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -60,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe()
   }, [])
 
-  const login = async (email: string, password: string) => {
+  const login = whileSigningIn(async (email: string, password: string) => {
     try {
       const userCredential = await signInWithEmailAndPassword(
         auth,
@@ -76,66 +90,63 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await clearSession().catch(() => {})
       return { success: false, error: (error as Error).message }
     }
-  }
+  })
 
   const logout = async () => {
     await clearSession()
     await signOut(auth)
   }
 
-  const signup = async (
-    email: string,
-    password: string,
-    name: string,
-    phone?: string
-  ) => {
-    try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      )
-
+  const signup = whileSigningIn(
+    async (email: string, password: string, name: string, phone?: string) => {
       try {
-        await updateProfile(userCredential.user, {
-          displayName: name
-        })
-      } catch (profileError) {
-        console.error('Failed to set display name:', profileError)
-      }
+        const userCredential = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        )
 
-      try {
-        await sendEmailVerification(userCredential.user)
-      } catch (verificationError) {
-        console.error('Failed to send email verification:', verificationError)
-      }
+        try {
+          await updateProfile(userCredential.user, {
+            displayName: name
+          })
+        } catch (profileError) {
+          console.error('Failed to set display name:', profileError)
+        }
 
-      try {
-        await createSession(await userCredential.user.getIdToken())
-      } catch (sessionError) {
-        await signOut(auth).catch(() => {})
-        throw sessionError
-      }
+        try {
+          await sendEmailVerification(userCredential.user)
+        } catch (verificationError) {
+          console.error('Failed to send email verification:', verificationError)
+        }
 
-      await ensureUserRecord({ name, phone })
+        try {
+          await createSession(await userCredential.user.getIdToken())
+        } catch (sessionError) {
+          await signOut(auth).catch(() => {})
+          throw sessionError
+        }
 
-      return {
-        uid: userCredential.user.uid,
-        email: userCredential.user.email,
-        displayName: name,
-        success: true
-      }
-    } catch (error) {
-      await clearSession().catch(() => {})
-      return {
-        email: null,
-        error: (error as Error).message,
-        success: false
+        await ensureUserRecord({ name, phone })
+
+        return {
+          uid: userCredential.user.uid,
+          email: userCredential.user.email,
+          displayName: name,
+          success: true
+        }
+      } catch (error) {
+        await clearSession().catch(() => {})
+        return {
+          email: null,
+          error: (error as Error).message,
+          success: false
+        }
       }
     }
-  }
+  )
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = whileSigningIn(async () => {
     try {
       const provider = new GoogleAuthProvider()
       const result = await signInWithPopup(auth, provider)
@@ -147,13 +158,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await clearSession().catch(() => {})
       return { error: (error as Error).message }
     }
-  }
+  })
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, logout, signup, signInWithGoogle }}
+      value={{
+        user,
+        loading,
+        signingIn,
+        login,
+        logout,
+        signup,
+        signInWithGoogle
+      }}
     >
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   )
 }

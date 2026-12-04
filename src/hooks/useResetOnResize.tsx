@@ -1,23 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 const useResetOnResize = (resetStates: () => void) => {
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth)
-
   useEffect(() => {
-    const handleResize = () => {
-      const newWidth = window.innerWidth
-      if (
-        (windowWidth >= 1024 && newWidth < 1024) ||
-        (windowWidth < 1024 && newWidth >= 1024)
-      ) {
-        resetStates()
-      }
-      setWindowWidth(newWidth)
-    }
-
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [windowWidth, resetStates])
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    desktop.addEventListener('change', resetStates)
+    return () => desktop.removeEventListener('change', resetStates)
+  }, [resetStates])
 }
 
 export default useResetOnResize

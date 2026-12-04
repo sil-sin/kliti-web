@@ -52,7 +52,8 @@ export const recordPhotoResult = (
   const photoRef = galleryRef.collection('photos').doc(photoId)
   return db.runTransaction(async (tx) => {
     const [photo, gallery] = await tx.getAll(photoRef, galleryRef)
-    if (photo.get('status') !== 'pending') return { complete: false }
+    const wasReady = gallery.get('status') === 'ready'
+    if (photo.get('status') !== 'pending') return { complete: false, wasReady }
     const isFailed = result === 'failed'
     const done = (gallery.get('done') ?? 0) + (isFailed ? 0 : 1)
     const failed = (gallery.get('failed') ?? 0) + (isFailed ? 1 : 0)
@@ -66,7 +67,7 @@ export const recordPhotoResult = (
       failed,
       ...(complete && { status: done === 0 ? 'failed' : 'ready' })
     })
-    return { complete }
+    return { complete, wasReady }
   })
 }
 
@@ -109,6 +110,8 @@ export const listAndEnqueue = async (gallery: DocumentSnapshot) => {
     await enqueuePreviews(gallery.id, photoIds)
   } catch (error) {
     console.error(`Listing failed for ${gallery.id}:`, error)
+    // drop half-written photos, so a retry lists the folder again instead of waiting on a total it can't reach
+    await getFirestore().recursiveDelete(gallery.ref.collection('photos'))
     await gallery.ref.update({ status: 'failed' })
     await notify(
       ADMIN_EMAIL.value(),
@@ -148,11 +151,12 @@ const uploadPreview = (buffer: Buffer, publicId: string) =>
       .end(buffer)
   )
 
-const notifyComplete = async (gid: string) => {
+// a retry on a ready gallery only tells the admin; the client already got the email
+const notifyComplete = async (gid: string, wasReady: boolean) => {
   const db = getFirestore()
   const gallery = (await db.doc(`galleries/${gid}`).get()).data()!
   const { megaFolderName, status, done, failed, total } = gallery
-  if (status === 'ready') {
+  if (status === 'ready' && !wasReady) {
     const client = await db.doc(`users/${gallery.clientUid}`).get()
     await notify(
       client.get('email'),
@@ -189,10 +193,11 @@ export const makePreviews = onTaskDispatched<{
     ).filter((photo) => photo.get('status') === 'pending')
     if (!pending.length) return
     let complete = false
+    let wasReady = false
     let firstError: unknown
     const record = async (photoId: string, result: Preview | 'failed') => {
-      if ((await recordPhotoResult(gid, photoId, result)).complete)
-        complete = true
+      const recorded = await recordPhotoResult(gid, photoId, result)
+      if (recorded.complete) ({ complete, wasReady } = recorded)
     }
     try {
       await withMega(async (storage) => {
@@ -225,7 +230,7 @@ export const makePreviews = onTaskDispatched<{
       console.error(`Mega failed for ${gid}:`, error)
       for (const photo of pending) await record(photo.id, 'failed')
     }
-    if (complete) await notifyComplete(gid)
+    if (complete) await notifyComplete(gid, wasReady)
     if (firstError) throw firstError
   }
 )
@@ -240,10 +245,15 @@ export const resetForRetry = (gid: string) => {
         .where('status', 'in', ['failed', 'pending'])
     )
     if (unfinished.empty) return []
+    const gallery = await tx.get(galleryRef)
     unfinished.docs
       .filter((photo) => photo.get('status') === 'failed')
       .forEach((photo) => tx.update(photo.ref, { status: 'pending' }))
-    tx.update(galleryRef, { failed: 0, status: 'processing' })
+    // a ready gallery stays usable for the client while the retry runs
+    tx.update(galleryRef, {
+      failed: 0,
+      ...(gallery.get('status') !== 'ready' && { status: 'processing' })
+    })
     return unfinished.docs.map((photo) => photo.id)
   })
 }

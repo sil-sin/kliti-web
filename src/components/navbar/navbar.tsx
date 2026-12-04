@@ -37,7 +37,7 @@ const Navbar = () => {
   }
 
   useResetOnResize(resetStates)
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
   const [isAdmin, setIsAdmin] = useState(false)
 
   // Check if user is admin
@@ -148,7 +148,9 @@ const Navbar = () => {
               type="button"
               aria-expanded={user ? isShowUserDropdown : undefined}
               aria-controls={user ? 'account-menu' : undefined}
-              className={classNames(itemClass, 'hover:underline')}
+              className={classNames(itemClass, 'hover:underline', {
+                invisible: loading
+              })}
               onClick={() => {
                 if (user) {
                   setShowUserDropdown(!isShowUserDropdown)

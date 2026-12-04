@@ -20,16 +20,16 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('galleries', () => {
   })
 
   it('counts each photo once and completes exactly once', async () => {
-    expect(await recordPhotoResult('g', 'p1', preview)).toEqual({
+    expect(await recordPhotoResult('g', 'p1', preview)).toMatchObject({
       complete: false
     })
-    expect(await recordPhotoResult('g', 'p1', preview)).toEqual({
+    expect(await recordPhotoResult('g', 'p1', preview)).toMatchObject({
       complete: false
     })
-    expect(await recordPhotoResult('g', 'p2', 'failed')).toEqual({
+    expect(await recordPhotoResult('g', 'p2', 'failed')).toMatchObject({
       complete: true
     })
-    expect(await recordPhotoResult('g', 'p2', 'failed')).toEqual({
+    expect(await recordPhotoResult('g', 'p2', 'failed')).toMatchObject({
       complete: false
     })
     expect((await db.doc('galleries/g').get()).data()).toMatchObject({
@@ -48,7 +48,7 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('galleries', () => {
 
   it('fails the gallery when every photo failed', async () => {
     await recordPhotoResult('g', 'p1', 'failed')
-    expect(await recordPhotoResult('g', 'p2', 'failed')).toEqual({
+    expect(await recordPhotoResult('g', 'p2', 'failed')).toMatchObject({
       complete: true
     })
     expect((await db.doc('galleries/g').get()).data()).toMatchObject({
@@ -89,6 +89,17 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('galleries', () => {
     expect((await db.doc('galleries/g/photos/p2').get()).get('status')).toBe(
       'pending'
     )
+  })
+
+  it('keeps a ready gallery ready while failed previews are retried', async () => {
+    await recordPhotoResult('g', 'p1', preview)
+    await recordPhotoResult('g', 'p2', 'failed')
+    expect(await resetForRetry('g')).toEqual(['p2'])
+    expect((await db.doc('galleries/g').get()).get('status')).toBe('ready')
+    expect(await recordPhotoResult('g', 'p2', preview)).toEqual({
+      complete: true,
+      wasReady: true
+    })
   })
 
   it('detects a gallery whose listing never wrote photos', async () => {

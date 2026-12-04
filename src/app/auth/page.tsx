@@ -13,13 +13,14 @@ import { useAuth } from '@/context/AuthContext'
 import { auth } from '@/lib/firebase'
 
 const AuthPage = () => {
-  const { user, loading, signInWithGoogle } = useAuth()
+  const { user, loading, signingIn, signInWithGoogle } = useAuth()
   const [isLogin, setIsLogin] = useState(true)
   const router = useRouter()
   const syncedUid = useRef<string | undefined>(undefined)
 
   useEffect(() => {
-    if (!user || syncedUid.current === user.uid) return
+    // login() owns the session while it runs; this only syncs a user who was already signed in
+    if (!user || signingIn || syncedUid.current === user.uid) return
     syncedUid.current = user.uid
     user
       .getIdToken(true)
@@ -29,7 +30,7 @@ const AuthPage = () => {
         syncedUid.current = undefined
         return signOut(auth)
       })
-  }, [user, router])
+  }, [user, signingIn, router])
 
   if (loading || user) return null
 
