@@ -1,46 +1,25 @@
 import { z } from 'zod'
 
+// Messages are keys of the dictionary's `validation` section, translated where they are shown
+
 // User settings/profile schema
 export const userSettingsSchema = z.object({
-  name: z
-    .string()
-    .min(1, 'Name is required')
-    .min(2, 'Name must be at least 2 characters')
-    .max(50, 'Name must be less than 50 characters'),
-  lastName: z
-    .string()
-    .max(50, 'Last name must be less than 50 characters')
-    .optional()
-    .or(z.literal('')),
+  name: z.string().min(1, 'required').min(2, 'nameShort').max(50, 'tooLong'),
+  lastName: z.string().max(50, 'tooLong').optional().or(z.literal('')),
   phone: z
     .string()
-    .min(1, 'Phone number is required')
-    .regex(/^\+?[1-9]\d{1,14}$/, 'Invalid phone number format'),
-  address: z
-    .string()
-    .max(200, 'Address must be less than 200 characters')
-    .optional()
-    .or(z.literal('')),
-  instagram: z
-    .string()
-    .max(50, 'Instagram handle must be less than 50 characters')
-    .optional()
-    .or(z.literal('')),
-  facebook: z
-    .string()
-    .max(100, 'Facebook URL must be less than 100 characters')
-    .optional()
-    .or(z.literal(''))
+    .min(1, 'required')
+    .regex(/^\+?[1-9]\d{1,14}$/, 'phone'),
+  address: z.string().max(200, 'tooLong').optional().or(z.literal('')),
+  instagram: z.string().max(50, 'tooLong').optional().or(z.literal('')),
+  facebook: z.string().max(100, 'tooLong').optional().or(z.literal(''))
 })
 
 export type UserSettingsFormData = z.infer<typeof userSettingsSchema>
 
 // Email change request schema
 export const emailChangeSchema = z.object({
-  newEmail: z
-    .string()
-    .min(1, 'New email is required')
-    .email('Invalid email address')
+  newEmail: z.string().min(1, 'required').email('email')
 })
 
 export type EmailChangeFormData = z.infer<typeof emailChangeSchema>
@@ -49,9 +28,9 @@ export type EmailChangeFormData = z.infer<typeof emailChangeSchema>
 export const accountDeletionSchema = z.object({
   confirmation: z
     .string()
-    .min(1, 'Please type DELETE to confirm')
+    .min(1, 'deleteWord')
     .refine((val) => val === 'DELETE', {
-      message: 'You must type DELETE to confirm account deletion'
+      message: 'deleteWord'
     })
 })
 

@@ -13,8 +13,13 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('dueForCleanup', () => {
     Timestamp.fromMillis(now.getTime() - days * 86_400_000)
 
   beforeEach(async () => {
-    const existing = await db.collection('galleries').get()
-    await Promise.all(existing.docs.map((doc) => doc.ref.delete()))
+    // only this file's docs: other test files use the same emulator in parallel
+    await Promise.all(
+      ['old', 'recent', 'cleaned', 'undelivered', 'more'].flatMap((id) => [
+        db.doc(`galleries/${id}`).delete(),
+        db.doc(`orders/${id}`).delete()
+      ])
+    )
   })
 
   it('returns galleries delivered more than 90 days ago and not yet cleaned', async () => {
@@ -25,6 +30,14 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('dueForCleanup', () => {
       .set({ deliveredAt: daysAgo(120), previewsDeletedAt: daysAgo(10) })
     await db.doc('galleries/undelivered').set({ status: 'ready' })
     expect(await dueForCleanup(now)).toEqual(['old'])
+  })
+
+  it('skips a gallery while the client orders more photos', async () => {
+    await db.doc('galleries/more').set({ deliveredAt: daysAgo(91) })
+    await db.doc('orders/more').set({ status: 'selected' })
+    expect(await dueForCleanup(now)).toEqual([])
+    await db.doc('orders/more').set({ status: 'delivered' })
+    expect(await dueForCleanup(now)).toEqual(['more'])
   })
 })
 

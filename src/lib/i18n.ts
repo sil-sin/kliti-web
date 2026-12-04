@@ -241,6 +241,29 @@ const en = {
     select: 'Select',
     selectedOne: 'Selected',
     open: 'Open photo {name}',
+    welcome: 'Welcome, {name}',
+    tabs: 'Gallery sections',
+    tabPreviews: 'Previews',
+    tabPhotos: 'Your photos',
+    emptyTitle: 'Your photos are on the way',
+    emptySteps: [
+      'Klidi edits your photos.',
+      'They appear here as previews with his logo.',
+      'You choose your favourites and pay Klidi.',
+      'You get the full-quality photos by email.'
+    ],
+    emptyNote: 'We will email you as soon as your gallery is ready.',
+    moreTitle: 'Want more photos?',
+    moreText:
+      'Choose more from your previews and send them. The previews are available until {date}.',
+    allBought: 'You already have every photo in this gallery.',
+    expired:
+      'The previews are no longer available. To get more photos, contact Klidi.',
+    verifyTitle: 'Verify your email',
+    verifyText: 'Open the link we sent to {email}.',
+    verifyResend: 'Send the link again',
+    verifySent: 'Sent. Check your inbox.',
+    verifyError: 'Sending failed. Try again.',
     errors: {
       empty: 'Select at least one photo.',
       unknown_photo:
@@ -249,7 +272,10 @@ const en = {
       not_ready: 'Your gallery is not ready yet.',
       already_ordered: 'You already sent your selection.',
       forbidden: 'This gallery is not yours.',
-      generic: 'Sending failed. Try again.'
+      generic: 'Sending failed. Try again.',
+      already_bought:
+        'Some of these photos are already yours. Reload the page and try again.',
+      expired: 'The previews are no longer available.'
     }
   },
   lightbox: {
@@ -260,7 +286,49 @@ const en = {
     next: 'Next photo',
     counter: '{i} / {n}'
   },
-  loading: 'Loading…'
+  loading: 'Loading…',
+  settings: {
+    title: 'Account settings',
+    email: 'Email address',
+    requestChange: 'Request change',
+    emailNote: 'Klidi approves email changes, to keep your account safe.',
+    firstName: 'First name',
+    lastName: 'Last name',
+    phone: 'Phone number',
+    address: 'Address',
+    social: 'Social media',
+    instagram: 'Instagram username',
+    facebook: 'Facebook profile link',
+    save: 'Save changes',
+    saving: 'Saving…',
+    saved: 'Profile saved.',
+    saveError: 'Saving failed. Try again.',
+    delete: 'Delete account',
+    deleteTitle: 'Are you sure?',
+    deleteText:
+      'This deletes your account, your gallery and all your data. You cannot undo it.',
+    deleteConfirm: 'Type {word} to confirm:',
+    deleteButton: 'Yes, delete my account',
+    deleting: 'Deleting…',
+    deleteError: 'Deleting failed. Try again.',
+    cancel: 'Cancel',
+    changeTitle: 'Request an email change',
+    changeText: 'Enter your new email address. Klidi will review the request.',
+    currentEmail: 'Current email',
+    newEmail: 'New email address',
+    submit: 'Send request',
+    submitting: 'Sending…',
+    changeSent: 'Request sent. Klidi will review it.',
+    changeError: 'Sending failed. Try again.'
+  },
+  validation: {
+    required: 'This field is required.',
+    nameShort: 'Use at least 2 characters.',
+    tooLong: 'This is too long.',
+    phone: 'Enter a valid phone number, for example +355691234567.',
+    email: 'Enter a valid email address.',
+    deleteWord: 'Type DELETE to confirm.'
+  }
 }
 
 export type Dictionary = typeof en
@@ -501,6 +569,29 @@ const sq: Dictionary = {
     select: 'Zgjidh',
     selectedOne: 'E zgjedhur',
     open: 'Hap foton {name}',
+    welcome: 'Mirë se vini, {name}',
+    tabs: 'Seksionet e galerisë',
+    tabPreviews: 'Pamjet',
+    tabPhotos: 'Fotot tuaja',
+    emptyTitle: 'Fotot tuaja janë rrugës',
+    emptySteps: [
+      'Klidi përpunon fotot tuaja.',
+      'Ato shfaqen këtu si pamje me logon e tij.',
+      'Ju zgjidhni të preferuarat dhe i paguani Klidit.',
+      'Ju merrni fotot në cilësi të plotë me email.'
+    ],
+    emptyNote: 'Do t’ju njoftojmë me email sapo galeria të jetë gati.',
+    moreTitle: 'Doni më shumë foto?',
+    moreText:
+      'Zgjidhni të tjera nga pamjet dhe dërgojini. Pamjet janë të disponueshme deri më {date}.',
+    allBought: 'I keni tashmë të gjitha fotot e kësaj galerie.',
+    expired:
+      'Pamjet nuk janë më të disponueshme. Për më shumë foto, kontaktoni Klidin.',
+    verifyTitle: 'Verifikoni email-in',
+    verifyText: 'Hapni lidhjen që dërguam te {email}.',
+    verifyResend: 'Dërgo lidhjen përsëri',
+    verifySent: 'U dërgua. Kontrolloni email-in.',
+    verifyError: 'Dërgimi dështoi. Provoni përsëri.',
     errors: {
       empty: 'Zgjidhni të paktën një foto.',
       unknown_photo:
@@ -510,7 +601,10 @@ const sq: Dictionary = {
       not_ready: 'Galeria juaj nuk është gati ende.',
       already_ordered: 'E keni dërguar tashmë zgjedhjen.',
       forbidden: 'Kjo galeri nuk është e juaja.',
-      generic: 'Dërgimi dështoi. Provoni përsëri.'
+      generic: 'Dërgimi dështoi. Provoni përsëri.',
+      already_bought:
+        'Disa nga këto foto janë tashmë tuajat. Rifreskoni faqen dhe provoni përsëri.',
+      expired: 'Pamjet nuk janë më të disponueshme.'
     }
   },
   lightbox: {
@@ -521,7 +615,50 @@ const sq: Dictionary = {
     next: 'Foto tjetër',
     counter: '{i} / {n}'
   },
-  loading: 'Duke u ngarkuar…'
+  loading: 'Duke u ngarkuar…',
+  settings: {
+    title: 'Cilësimet e llogarisë',
+    email: 'Adresa e email-it',
+    requestChange: 'Kërko ndryshim',
+    emailNote:
+      'Ndryshimet e email-it i miraton Klidi, për sigurinë e llogarisë.',
+    firstName: 'Emri',
+    lastName: 'Mbiemri',
+    phone: 'Numri i telefonit',
+    address: 'Adresa',
+    social: 'Rrjetet sociale',
+    instagram: 'Përdoruesi në Instagram',
+    facebook: 'Lidhja e profilit në Facebook',
+    save: 'Ruaj ndryshimet',
+    saving: 'Po ruhet…',
+    saved: 'Profili u ruajt.',
+    saveError: 'Ruajtja dështoi. Provoni përsëri.',
+    delete: 'Fshi llogarinë',
+    deleteTitle: 'Jeni të sigurt?',
+    deleteText:
+      'Kjo fshin llogarinë, galerinë dhe të gjitha të dhënat tuaja. Nuk mund ta zhbëni.',
+    deleteConfirm: 'Shkruani {word} për ta konfirmuar:',
+    deleteButton: 'Po, fshije llogarinë',
+    deleting: 'Po fshihet…',
+    deleteError: 'Fshirja dështoi. Provoni përsëri.',
+    cancel: 'Anulo',
+    changeTitle: 'Kërkoni ndryshimin e email-it',
+    changeText: 'Shkruani email-in e ri. Klidi do ta shqyrtojë kërkesën.',
+    currentEmail: 'Email-i aktual',
+    newEmail: 'Email-i i ri',
+    submit: 'Dërgo kërkesën',
+    submitting: 'Po dërgohet…',
+    changeSent: 'Kërkesa u dërgua. Klidi do ta shqyrtojë.',
+    changeError: 'Dërgimi dështoi. Provoni përsëri.'
+  },
+  validation: {
+    required: 'Kjo fushë është e detyrueshme.',
+    nameShort: 'Përdorni të paktën 2 shkronja.',
+    tooLong: 'Është shumë e gjatë.',
+    phone: 'Shkruani një numër të vlefshëm, p.sh. +355691234567.',
+    email: 'Shkruani një email të vlefshëm.',
+    deleteWord: 'Shkruani DELETE për ta konfirmuar.'
+  }
 }
 
 const it: Dictionary = {
@@ -760,6 +897,29 @@ const it: Dictionary = {
     select: 'Seleziona',
     selectedOne: 'Selezionata',
     open: 'Apri la foto {name}',
+    welcome: 'Ciao, {name}',
+    tabs: 'Sezioni della galleria',
+    tabPreviews: 'Anteprime',
+    tabPhotos: 'Le vostre foto',
+    emptyTitle: 'Le vostre foto stanno arrivando',
+    emptySteps: [
+      'Klidi ritocca le vostre foto.',
+      'Appaiono qui come anteprime con il suo logo.',
+      'Scegliete le preferite e pagate Klidi.',
+      'Ricevete le foto in qualità piena via email.'
+    ],
+    emptyNote: 'Vi scriveremo appena la galleria sarà pronta.',
+    moreTitle: 'Volete altre foto?',
+    moreText:
+      'Sceglietene altre dalle anteprime e inviatele. Le anteprime sono disponibili fino al {date}.',
+    allBought: 'Avete già tutte le foto di questa galleria.',
+    expired:
+      'Le anteprime non sono più disponibili. Per altre foto, contattate Klidi.',
+    verifyTitle: 'Verificate la vostra email',
+    verifyText: 'Aprite il link che abbiamo inviato a {email}.',
+    verifyResend: 'Invia di nuovo il link',
+    verifySent: 'Inviato. Controllate la posta.',
+    verifyError: 'Invio non riuscito. Riprovate.',
     errors: {
       empty: 'Selezionate almeno una foto.',
       unknown_photo:
@@ -769,7 +929,10 @@ const it: Dictionary = {
       not_ready: 'La vostra galleria non è ancora pronta.',
       already_ordered: 'Avete già inviato la selezione.',
       forbidden: 'Questa galleria non è vostra.',
-      generic: 'Invio fallito. Riprovate.'
+      generic: 'Invio fallito. Riprovate.',
+      already_bought:
+        'Alcune di queste foto sono già vostre. Ricaricate la pagina e riprovate.',
+      expired: 'Le anteprime non sono più disponibili.'
     }
   },
   lightbox: {
@@ -780,7 +943,51 @@ const it: Dictionary = {
     next: 'Foto successiva',
     counter: '{i} / {n}'
   },
-  loading: 'Caricamento…'
+  loading: 'Caricamento…',
+  settings: {
+    title: 'Impostazioni account',
+    email: 'Indirizzo email',
+    requestChange: 'Richiedi modifica',
+    emailNote:
+      'Klidi approva le modifiche dell’email, per la sicurezza dell’account.',
+    firstName: 'Nome',
+    lastName: 'Cognome',
+    phone: 'Numero di telefono',
+    address: 'Indirizzo',
+    social: 'Social',
+    instagram: 'Nome utente Instagram',
+    facebook: 'Link al profilo Facebook',
+    save: 'Salva modifiche',
+    saving: 'Salvataggio…',
+    saved: 'Profilo salvato.',
+    saveError: 'Salvataggio non riuscito. Riprovate.',
+    delete: 'Elimina account',
+    deleteTitle: 'Siete sicuri?',
+    deleteText:
+      'Questo elimina il vostro account, la galleria e tutti i vostri dati. Non si può annullare.',
+    deleteConfirm: 'Scrivete {word} per confermare:',
+    deleteButton: 'Sì, elimina il mio account',
+    deleting: 'Eliminazione…',
+    deleteError: 'Eliminazione non riuscita. Riprovate.',
+    cancel: 'Annulla',
+    changeTitle: 'Richiedi la modifica dell’email',
+    changeText:
+      'Inserite il nuovo indirizzo email. Klidi esaminerà la richiesta.',
+    currentEmail: 'Email attuale',
+    newEmail: 'Nuovo indirizzo email',
+    submit: 'Invia richiesta',
+    submitting: 'Invio…',
+    changeSent: 'Richiesta inviata. Klidi la esaminerà.',
+    changeError: 'Invio non riuscito. Riprovate.'
+  },
+  validation: {
+    required: 'Campo obbligatorio.',
+    nameShort: 'Usate almeno 2 caratteri.',
+    tooLong: 'Testo troppo lungo.',
+    phone: 'Inserite un numero valido, ad esempio +355691234567.',
+    email: 'Inserite un’email valida.',
+    deleteWord: 'Scrivete DELETE per confermare.'
+  }
 }
 
 const dictionaries: Record<Locale, Dictionary> = { sq, it, en }

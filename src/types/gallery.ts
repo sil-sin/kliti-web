@@ -33,7 +33,9 @@ export interface Order {
   photographerId: string
   galleryId: string
   clientUid: string
+  // the current round; earlier rounds are in deliveredPhotoIds
   photoIds: string[]
+  deliveredPhotoIds?: string[]
   format: Format
   status: OrderStatus
   paidAt?: string

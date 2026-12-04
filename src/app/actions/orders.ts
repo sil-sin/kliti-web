@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 
 import { adminDb } from '@/lib/firebase-admin'
 import { escapeHtml, sendMail } from '@/lib/mail'
-import { validateSelection, type SubmitError } from '@/lib/orders'
+import { purchasedIds, validateSelection, type SubmitError } from '@/lib/orders'
 import { requireAdmin, requireUser } from '@/lib/session'
 import type { Format, OrderStatus } from '@/types/gallery'
 
@@ -21,7 +21,7 @@ export async function submitOrder(
   photoIds: string[],
   format: Format
 ): Promise<{ orderId: string } | { error: SubmitError }> {
-  const { uid } = await requireUser()
+  const { uid, email } = await requireUser()
   if (!formats.includes(format)) throw new Error('invalid_format')
   const db = adminDb()
   const galleryRef = db.doc(`galleries/${galleryId}`)
@@ -36,7 +36,13 @@ export async function submitOrder(
     const data = gallery.data()
     if (!data || data.clientUid !== uid) return { error: 'forbidden' as const }
     if (data.status !== 'ready') return { error: 'not_ready' as const }
-    if (order.exists) return { error: 'already_ordered' as const }
+    if (data.previewsDeletedAt) return { error: 'expired' as const }
+    const previous = order.data()
+    if (previous && previous.status !== 'delivered')
+      return { error: 'already_ordered' as const }
+    const bought = purchasedIds(previous)
+    if (photoIds.some((id) => bought.includes(id)))
+      return { error: 'already_bought' as const }
     const photos = photoIds.length
       ? await tx.getAll(
           ...photoIds.map((id) => galleryRef.collection('photos').doc(id))
@@ -47,29 +53,38 @@ export async function submitOrder(
       photos.map((d) => ({ id: d.id, status: d.data()?.status }))
     )
     if (invalid) return { error: invalid }
-    tx.create(orderRef, {
-      photographerId: data.photographerId,
-      galleryId,
-      clientUid: uid,
-      photoIds,
-      format,
-      status: 'selected',
-      createdAt: FieldValue.serverTimestamp()
-    })
-    return { name: String(user.data()?.name ?? '') }
+    // A delivered order starts another round: same doc, so the delivery link stays
+    if (previous)
+      tx.update(orderRef, {
+        photoIds,
+        deliveredPhotoIds: bought,
+        format,
+        status: 'selected',
+        selectedAt: FieldValue.serverTimestamp(),
+        paidAt: FieldValue.delete(),
+        paidBy: FieldValue.delete()
+      })
+    else
+      tx.create(orderRef, {
+        photographerId: data.photographerId,
+        galleryId,
+        clientUid: uid,
+        photoIds,
+        format,
+        status: 'selected',
+        createdAt: FieldValue.serverTimestamp()
+      })
+    return { name: String(user.data()?.name || email), more: !!previous }
   })
   if (result.error) return { error: result.error }
-  const name = result.name ?? ''
+  const name = result.name ?? email
+  const summary = `${photoIds.length}${result.more ? ' more' : ''} photos (${format})`
 
   try {
-    await sendMail(
-      process.env.ADMIN_EMAIL,
-      `${name} picked ${photoIds.length} photos (${format})`,
-      {
-        text: `${name} picked ${photoIds.length} photos (${format})`,
-        html: `<p>${escapeHtml(name)} picked ${photoIds.length} photos (${format})</p>`
-      }
-    )
+    await sendMail(process.env.ADMIN_EMAIL, `${name} picked ${summary}`, {
+      text: `${name} picked ${summary}`,
+      html: `<p>${escapeHtml(name)} picked ${summary}</p>`
+    })
   } catch (error) {
     console.error('Admin notification failed:', error)
   }
@@ -84,7 +99,8 @@ const changeOrder = async (
   apply: (
     tx: FirebaseFirestore.Transaction,
     ref: FirebaseFirestore.DocumentReference,
-    adminUid: string
+    adminUid: string,
+    order: FirebaseFirestore.DocumentData
   ) => void
 ) => {
   const { uid, photographerId } = await requireAdmin()
@@ -95,7 +111,7 @@ const changeOrder = async (
     if (!order || order.photographerId !== photographerId)
       throw new Error('order not found')
     if (order.status !== from) throw new Error('invalid_status')
-    apply(tx, ref, uid)
+    apply(tx, ref, uid, order)
   })
   revalidateOrders()
 }
@@ -111,7 +127,12 @@ export async function markPaid(orderId: string) {
 }
 
 export async function resetOrder(orderId: string) {
-  await changeOrder(orderId, 'selected', (tx, ref) => tx.delete(ref))
+  await changeOrder(orderId, 'selected', (tx, ref, _, order) =>
+    // a later round falls back to the delivered order instead of losing it
+    order.deliveredPhotoIds?.length
+      ? tx.update(ref, { status: 'delivered', photoIds: [] })
+      : tx.delete(ref)
+  )
 }
 
 export async function deliverOrder(orderId: string, deliveryLink: string) {

@@ -23,7 +23,7 @@ const UserDropdown = ({ id, onClick }: { id: string; onClick: () => void }) => {
       id={id}
       className="z-50 w-full bg-white py-2 lg:rounded-md lg:shadow-lg"
     >
-      <Link href="/auth/profile" className={itemClass} onClick={onClick}>
+      <Link href="/gallery" className={itemClass} onClick={onClick}>
         {t.nav.profile}
       </Link>
       <Link href="/auth/settings" className={itemClass} onClick={onClick}>

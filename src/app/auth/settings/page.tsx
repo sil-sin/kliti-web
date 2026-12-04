@@ -19,6 +19,7 @@ import {
   requestEmailChange,
   deleteUserAccount
 } from '@/actions/user-settings-actions'
+import { useI18n } from '@/components/locale-provider'
 import { useAuth } from '@/context/AuthContext'
 import {
   userSettingsSchema,
@@ -32,6 +33,10 @@ import {
 export default function SettingsPage() {
   const { user, logout } = useAuth()
   const router = useRouter()
+  const { t } = useI18n()
+  const s = t.settings
+  const fieldError = (key?: string) =>
+    t.validation[key as keyof typeof t.validation] ?? key
 
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{
@@ -90,13 +95,9 @@ export default function SettingsPage() {
 
     try {
       await updateUserProfile(data)
-      setMessage({ type: 'success', text: 'Profile updated successfully!' })
-    } catch (error) {
-      setMessage({
-        type: 'error',
-        text:
-          error instanceof Error ? error.message : 'Failed to update profile'
-      })
+      setMessage({ type: 'success', text: s.saved })
+    } catch {
+      setMessage({ type: 'error', text: s.saveError })
     }
 
     setLoading(false)
@@ -108,20 +109,11 @@ export default function SettingsPage() {
     setLoading(true)
     try {
       await requestEmailChange(data.newEmail)
-      setMessage({
-        type: 'success',
-        text: 'Email change request sent to admin for approval'
-      })
+      setMessage({ type: 'success', text: s.changeSent })
       setShowEmailChange(false)
       resetEmail()
-    } catch (error) {
-      setMessage({
-        type: 'error',
-        text:
-          error instanceof Error
-            ? error.message
-            : 'Failed to request email change'
-      })
+    } catch {
+      setMessage({ type: 'error', text: s.changeError })
     }
     setLoading(false)
   }
@@ -134,12 +126,8 @@ export default function SettingsPage() {
       await deleteUserAccount()
       await logout()
       router.push('/')
-    } catch (error) {
-      setMessage({
-        type: 'error',
-        text:
-          error instanceof Error ? error.message : 'Failed to delete account'
-      })
+    } catch {
+      setMessage({ type: 'error', text: s.deleteError })
       setLoading(false)
     }
   }
@@ -150,7 +138,7 @@ export default function SettingsPage() {
     <div className="min-h-screen bg-gray-50 py-12 px-4">
       <div className="max-w-3xl mx-auto">
         <div className="bg-white rounded-lg shadow-lg p-8">
-          <h1 className="text-3xl font-bold mb-8">Account Settings</h1>
+          <h1 className="text-3xl font-bold mb-8">{s.title}</h1>
 
           {message && (
             <div
@@ -172,7 +160,7 @@ export default function SettingsPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 <Mail className="inline w-4 h-4 mr-2" />
-                Email Address
+                {s.email}
               </label>
               <div className="flex gap-2">
                 <input
@@ -186,12 +174,10 @@ export default function SettingsPage() {
                   onClick={() => setShowEmailChange(true)}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition text-sm"
                 >
-                  Request Change
+                  {s.requestChange}
                 </button>
               </div>
-              <p className="text-xs text-gray-500 mt-1">
-                Email changes require admin approval for security
-              </p>
+              <p className="text-xs text-gray-500 mt-1">{s.emailNote}</p>
             </div>
 
             {/* Name */}
@@ -199,7 +185,7 @@ export default function SettingsPage() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   <User className="inline w-4 h-4 mr-2" />
-                  First Name
+                  {s.firstName}
                 </label>
                 <input
                   type="text"
@@ -207,18 +193,17 @@ export default function SettingsPage() {
                   className={`w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent ${
                     settingsErrors.name ? 'border-red-500' : 'border-gray-300'
                   }`}
-                  placeholder="John"
                 />
                 {settingsErrors.name && (
                   <p className="text-sm text-red-500 mt-1">
-                    {settingsErrors.name.message}
+                    {fieldError(settingsErrors.name.message)}
                   </p>
                 )}
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Last Name
+                  {s.lastName}
                 </label>
                 <input
                   type="text"
@@ -228,11 +213,10 @@ export default function SettingsPage() {
                       ? 'border-red-500'
                       : 'border-gray-300'
                   }`}
-                  placeholder="Doe"
                 />
                 {settingsErrors.lastName && (
                   <p className="text-sm text-red-500 mt-1">
-                    {settingsErrors.lastName.message}
+                    {fieldError(settingsErrors.lastName.message)}
                   </p>
                 )}
               </div>
@@ -242,7 +226,7 @@ export default function SettingsPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 <Phone className="inline w-4 h-4 mr-2" />
-                Phone Number
+                {s.phone}
               </label>
               <input
                 type="tel"
@@ -250,11 +234,11 @@ export default function SettingsPage() {
                 className={`w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent ${
                   settingsErrors.phone ? 'border-red-500' : 'border-gray-300'
                 }`}
-                placeholder="+1234567890"
+                placeholder="+355691234567"
               />
               {settingsErrors.phone && (
                 <p className="text-sm text-red-500 mt-1">
-                  {settingsErrors.phone.message}
+                  {fieldError(settingsErrors.phone.message)}
                 </p>
               )}
             </div>
@@ -263,7 +247,7 @@ export default function SettingsPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 <MapPin className="inline w-4 h-4 mr-2" />
-                Address
+                {s.address}
               </label>
               <textarea
                 {...registerSettings('address')}
@@ -271,24 +255,23 @@ export default function SettingsPage() {
                 className={`w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent ${
                   settingsErrors.address ? 'border-red-500' : 'border-gray-300'
                 }`}
-                placeholder="123 Main St, City, State, ZIP"
               />
               {settingsErrors.address && (
                 <p className="text-sm text-red-500 mt-1">
-                  {settingsErrors.address.message}
+                  {fieldError(settingsErrors.address.message)}
                 </p>
               )}
             </div>
 
             {/* Social Media */}
             <div className="border-t pt-6">
-              <h3 className="text-lg font-semibold mb-4">Social Media</h3>
+              <h3 className="text-lg font-semibold mb-4">{s.social}</h3>
 
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     <Instagram className="inline w-4 h-4 mr-2" />
-                    Instagram Username
+                    {s.instagram}
                   </label>
                   <div className="flex">
                     <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
@@ -302,12 +285,11 @@ export default function SettingsPage() {
                           ? 'border-red-500'
                           : 'border-gray-300'
                       }`}
-                      placeholder="username"
                     />
                   </div>
                   {settingsErrors.instagram && (
                     <p className="text-sm text-red-500 mt-1">
-                      {settingsErrors.instagram.message}
+                      {fieldError(settingsErrors.instagram.message)}
                     </p>
                   )}
                 </div>
@@ -315,7 +297,7 @@ export default function SettingsPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     <Facebook className="inline w-4 h-4 mr-2" />
-                    Facebook Profile URL
+                    {s.facebook}
                   </label>
                   <input
                     type="url"
@@ -325,11 +307,11 @@ export default function SettingsPage() {
                         ? 'border-red-500'
                         : 'border-gray-300'
                     }`}
-                    placeholder="https://facebook.com/yourprofile"
+                    placeholder="https://facebook.com/…"
                   />
                   {settingsErrors.facebook && (
                     <p className="text-sm text-red-500 mt-1">
-                      {settingsErrors.facebook.message}
+                      {fieldError(settingsErrors.facebook.message)}
                     </p>
                   )}
                 </div>
@@ -342,16 +324,12 @@ export default function SettingsPage() {
               disabled={loading}
               className="w-full px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Saving...' : 'Save Changes'}
+              {loading ? s.saving : s.save}
             </button>
           </form>
 
           {/* Danger Zone */}
           <div className="mt-12 pt-8 border-t border-red-200">
-            <h3 className="text-lg font-semibold text-red-600 mb-4">
-              Danger Zone
-            </h3>
-
             {!showDeleteConfirm ? (
               <button
                 type="button"
@@ -359,25 +337,21 @@ export default function SettingsPage() {
                 className="px-6 py-3 bg-red-100 text-red-700 font-semibold rounded-lg hover:bg-red-200 transition flex items-center gap-2"
               >
                 <Trash2 className="w-5 h-5" />
-                Delete Account
+                {s.delete}
               </button>
             ) : (
               <div className="bg-red-50 border border-red-200 rounded-lg p-6">
                 <h4 className="font-semibold text-red-800 mb-2">
-                  Are you absolutely sure?
+                  {s.deleteTitle}
                 </h4>
-                <p className="text-sm text-red-700 mb-4">
-                  This action cannot be undone. This will permanently delete
-                  your account, all your media galleries, and remove all
-                  associated data.
-                </p>
+                <p className="text-sm text-red-700 mb-4">{s.deleteText}</p>
                 <form
                   onSubmit={handleDeleteSubmit(onSubmitDelete)}
                   className="space-y-4"
                 >
                   <div>
                     <label className="block text-sm font-medium text-red-800 mb-2">
-                      Type <strong>DELETE</strong> to confirm:
+                      {s.deleteConfirm.replace('{word}', 'DELETE')}
                     </label>
                     <input
                       type="text"
@@ -391,7 +365,7 @@ export default function SettingsPage() {
                     />
                     {deleteErrors.confirmation && (
                       <p className="text-sm text-red-500 mt-1">
-                        {deleteErrors.confirmation.message}
+                        {fieldError(deleteErrors.confirmation.message)}
                       </p>
                     )}
                   </div>
@@ -401,14 +375,14 @@ export default function SettingsPage() {
                       disabled={loading}
                       className="px-6 py-2 bg-red-600 text-white font-semibold rounded-md hover:bg-red-700 transition disabled:opacity-50"
                     >
-                      {loading ? 'Deleting...' : 'Yes, Delete My Account'}
+                      {loading ? s.deleting : s.deleteButton}
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowDeleteConfirm(false)}
                       className="px-6 py-2 bg-gray-200 text-gray-700 font-semibold rounded-md hover:bg-gray-300 transition"
                     >
-                      Cancel
+                      {s.cancel}
                     </button>
                   </div>
                 </form>
@@ -421,18 +395,15 @@ export default function SettingsPage() {
         {showEmailChange && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-lg p-8 max-w-md w-full">
-              <h2 className="text-2xl font-bold mb-4">Request Email Change</h2>
-              <p className="text-gray-600 mb-6">
-                Enter your new email address. An admin will review and approve
-                your request.
-              </p>
+              <h2 className="text-2xl font-bold mb-4">{s.changeTitle}</h2>
+              <p className="text-gray-600 mb-6">{s.changeText}</p>
               <form
                 onSubmit={handleEmailSubmit(onSubmitEmailChange)}
                 className="space-y-4"
               >
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Current Email
+                    {s.currentEmail}
                   </label>
                   <input
                     type="email"
@@ -443,7 +414,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    New Email Address
+                    {s.newEmail}
                   </label>
                   <input
                     type="email"
@@ -453,11 +424,10 @@ export default function SettingsPage() {
                         ? 'border-red-500'
                         : 'border-gray-300'
                     }`}
-                    placeholder="newemail@example.com"
                   />
                   {emailErrors.newEmail && (
                     <p className="text-sm text-red-500 mt-1">
-                      {emailErrors.newEmail.message}
+                      {fieldError(emailErrors.newEmail.message)}
                     </p>
                   )}
                 </div>
@@ -467,7 +437,7 @@ export default function SettingsPage() {
                     disabled={loading}
                     className="flex-1 px-6 py-2 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition disabled:opacity-50"
                   >
-                    {loading ? 'Submitting...' : 'Submit Request'}
+                    {loading ? s.submitting : s.submit}
                   </button>
                   <button
                     type="button"
@@ -477,7 +447,7 @@ export default function SettingsPage() {
                     }}
                     className="px-6 py-2 bg-gray-200 text-gray-700 font-semibold rounded-md hover:bg-gray-300 transition"
                   >
-                    Cancel
+                    {s.cancel}
                   </button>
                 </div>
               </form>

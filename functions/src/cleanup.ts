@@ -14,8 +14,14 @@ export const dueForCleanup = async (now: Date) => {
     .collection('galleries')
     .where('deliveredAt', '<', cutoff)
     .get()
-  return snapshot.docs
-    .filter((doc) => !doc.get('previewsDeletedAt'))
+  const due = snapshot.docs.filter((doc) => !doc.get('previewsDeletedAt'))
+  if (!due.length) return []
+  // a client may be buying more photos; the next delivery restarts the window
+  const orders = await getFirestore().getAll(
+    ...due.map((doc) => getFirestore().doc(`orders/${doc.id}`))
+  )
+  return due
+    .filter((_, i) => (orders[i].get('status') ?? 'delivered') === 'delivered')
     .map((doc) => doc.id)
 }
 

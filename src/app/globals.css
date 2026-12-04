@@ -79,7 +79,7 @@ body {
 
 /* The drone only shows when loading is slow */
 .slow-load {
-  animation: appear 0.3s 600ms both;
+  animation: appear 0.3s 150ms both;
 }
 
 @keyframes drift {

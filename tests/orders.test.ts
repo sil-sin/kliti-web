@@ -9,7 +9,7 @@ import {
 } from '@/app/actions/orders'
 import { adminDb } from '@/lib/firebase-admin'
 import { sendMail } from '@/lib/mail'
-import { validateSelection } from '@/lib/orders'
+import { purchasedIds, validateSelection } from '@/lib/orders'
 import { requireUser } from '@/lib/session'
 
 vi.mock('@/lib/session', () => ({
@@ -43,6 +43,23 @@ describe('validateSelection', () => {
   })
 })
 
+describe('purchasedIds', () => {
+  it('counts delivered rounds only', () => {
+    expect(purchasedIds(undefined)).toEqual([])
+    expect(purchasedIds({ status: 'selected', photoIds: ['p1'] })).toEqual([])
+    // an order delivered before rounds existed
+    expect(purchasedIds({ status: 'delivered', photoIds: ['p1'] })).toEqual([
+      'p1'
+    ])
+    const round2 = { deliveredPhotoIds: ['p1'], photoIds: ['p2'] }
+    expect(purchasedIds({ ...round2, status: 'paid' })).toEqual(['p1'])
+    expect(purchasedIds({ ...round2, status: 'delivered' })).toEqual([
+      'p1',
+      'p2'
+    ])
+  })
+})
+
 const clear = async (name: string) => {
   const snap = await adminDb()
     .collection(name)
@@ -51,7 +68,11 @@ const clear = async (name: string) => {
   await Promise.all(snap.docs.map((d) => d.ref.delete()))
 }
 
-const seedOrder = (status: string, photographerId = 'pg1') =>
+const seedOrder = (
+  status: string,
+  photographerId = 'pg1',
+  extra: Record<string, unknown> = {}
+) =>
   adminDb()
     .doc('orders/g')
     .set({
@@ -61,7 +82,8 @@ const seedOrder = (status: string, photographerId = 'pg1') =>
       photoIds: ['p1'],
       format: 'digital',
       status,
-      createdAt: Timestamp.now()
+      createdAt: Timestamp.now(),
+      ...extra
     })
 
 beforeEach(async () => {
@@ -143,6 +165,39 @@ describe('submitOrder', () => {
     })
   })
 
+  it('starts another round after delivery, keeping the link', async () => {
+    await seedOrder('delivered', 'pg1', {
+      deliveryLink: 'https://mega.nz/x',
+      paidAt: Timestamp.now(),
+      paidBy: 'admin'
+    })
+    expect(await submitOrder('g', ['p2'], 'print')).toEqual({ orderId: 'g' })
+    const order = (await adminDb().doc('orders/g').get()).data()
+    expect(order).not.toHaveProperty('paidAt')
+    expect(order).not.toHaveProperty('paidBy')
+    expect(order).toMatchObject({
+      photoIds: ['p2'],
+      deliveredPhotoIds: ['p1'],
+      deliveryLink: 'https://mega.nz/x',
+      format: 'print',
+      status: 'selected'
+    })
+    expect(vi.mocked(sendMail).mock.calls[0][1]).toContain('1 more photos')
+  })
+
+  it('rejects photos already bought and expired previews', async () => {
+    await seedOrder('delivered')
+    expect(await submitOrder('g', ['p1', 'p2'], 'digital')).toEqual({
+      error: 'already_bought'
+    })
+    await adminDb()
+      .doc('galleries/g')
+      .update({ previewsDeletedAt: Timestamp.now() })
+    expect(await submitOrder('g', ['p2'], 'digital')).toEqual({
+      error: 'expired'
+    })
+  })
+
   it('two concurrent submits create one order', async () => {
     const r = await Promise.allSettled([
       submitOrder('g', ['p1'], 'digital'),
@@ -177,6 +232,21 @@ describe('admin order actions', () => {
     await seedOrder('paid')
     await expect(resetOrder('g')).rejects.toThrow()
     expect(await status()).toBe('paid')
+  })
+
+  it('resetOrder on a later round goes back to delivered', async () => {
+    await seedOrder('selected', 'pg1', {
+      photoIds: ['p2'],
+      deliveredPhotoIds: ['p1'],
+      deliveryLink: 'https://mega.nz/x'
+    })
+    await resetOrder('g')
+    expect((await adminDb().doc('orders/g').get()).data()).toMatchObject({
+      status: 'delivered',
+      photoIds: [],
+      deliveredPhotoIds: ['p1'],
+      deliveryLink: 'https://mega.nz/x'
+    })
   })
 
   it('retryDelivery only from failed', async () => {

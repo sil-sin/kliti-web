@@ -6,7 +6,18 @@ import Lightbox from '@/components/lightbox/lightbox'
 import { useI18n } from '@/components/locale-provider'
 import type { Photo } from '@/lib/site'
 
-const PhotoGrid = ({ slug, photos }: { slug: string; photos: Photo[] }) => {
+// Portfolio photos carry a blur placeholder; gallery previews from Cloudinary don't
+type GridPhoto = Omit<Photo, 'blur'> & { blur?: string; large?: string }
+
+const PhotoGrid = ({
+  slug,
+  photos,
+  unoptimized
+}: {
+  slug: string
+  photos: GridPhoto[]
+  unoptimized?: boolean
+}) => {
   const { t } = useI18n()
   const [index, setIndex] = useState<number | null>(null)
   const items = photos.map((photo) => ({ ...photo, id: photo.src }))
@@ -27,8 +38,9 @@ const PhotoGrid = ({ slug, photos }: { slug: string; photos: Photo[] }) => {
             <Image
               src={src}
               alt=""
-              placeholder="blur"
+              placeholder={blur ? 'blur' : 'empty'}
               blurDataURL={blur}
+              unoptimized={unoptimized}
               width={width}
               height={height}
               sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
@@ -38,10 +50,11 @@ const PhotoGrid = ({ slug, photos }: { slug: string; photos: Photo[] }) => {
         ))}
       </div>
       <Lightbox
-        photos={items}
+        photos={items.map((item) => ({ ...item, src: item.large ?? item.src }))}
         index={index}
         onIndexChange={setIndex}
         group={slug}
+        unoptimized={unoptimized}
       />
     </>
   )
