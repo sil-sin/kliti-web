@@ -200,7 +200,7 @@ const GalleryPage = async ({
   }
 
   return (
-    <main className="min-h-screen px-4 py-16 text-primary md:px-10 xl:px-[10%]">
+    <main className="min-h-screen bg-secondary-warm px-4 py-16 text-primary md:px-10 xl:px-[10%]">
       <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="text-h font-normal">{text.title}</h1>
         <p className="text-neutral-600">

@@ -12,9 +12,16 @@ const AlbumStrip = async () => {
     <section
       id="albums"
       aria-labelledby="albums-heading"
-      className="scroll-mt-6 px-4 py-32 md:px-10 xl:px-[10%]"
+      className="band band-cream viewfinder scroll-mt-6 px-4 py-32 md:px-10 xl:px-[10%]"
     >
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-20">
+      <p
+        aria-hidden
+        className="absolute right-[calc(var(--band-inset)+5rem)] top-11 text-[11px] tracking-[0.2em] text-accent-dark"
+      >
+        <span className="mr-2 inline-block size-[7px] rounded-full bg-error align-[1px]" />
+        REC · 4K
+      </p>
+      <div className="grid gap-6 border-b border-accent-light pb-10 lg:grid-cols-2 lg:items-end lg:gap-20">
         <h2
           id="albums-heading"
           data-reveal
@@ -59,14 +66,17 @@ const AlbumStrip = async () => {
         ))}
       </NextLink>
 
-      <ul className="mt-20 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        {portfolio.map(({ slug }) => (
+      <ul className="mt-20 grid gap-x-10 gap-y-10 border-t border-accent pt-8 sm:grid-cols-2 lg:grid-cols-4">
+        {portfolio.map(({ slug }, i) => (
           <li key={slug} data-reveal>
             <NextLink
               href={`/portfolio?category=${slug}`}
               className="group block"
             >
-              <span className="font-serif text-4xl text-primary underline-offset-[6px] group-hover:underline">
+              <span className="mb-1.5 block text-xs tracking-[0.2em] text-accent-dark">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span className="font-serif text-4xl text-primary underline-offset-[6px] group-hover:text-accent-dark group-hover:underline">
                 {albums.groups[slug].name}
               </span>
               <span className="mt-2 block">
@@ -80,7 +90,7 @@ const AlbumStrip = async () => {
       <p className="mt-16">
         <NextLink
           href="/portfolio"
-          className="text-lg text-accent-dark underline underline-offset-[6px] hover:text-primary"
+          className="inline-block rounded-full border border-primary px-7 py-3 text-[15px] text-primary transition-colors hover:bg-primary hover:text-secondary-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100"
         >
           {albums.seeAll}
         </NextLink>

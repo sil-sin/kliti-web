@@ -2,7 +2,7 @@
 import { Check } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { Fragment, useState, useTransition } from 'react'
 
 import { submitOrder } from '@/app/actions/orders'
 import Lightbox from '@/components/lightbox/lightbox'
@@ -66,7 +66,7 @@ const SelectionGrid = ({
                 aria-label={t.gallery.open.replace('{name}', photo.fileName)}
                 onClick={() => setIndex(i)}
                 className={`block w-full cursor-zoom-in overflow-hidden rounded border-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100 ${
-                  on ? 'border-gold-100' : 'border-transparent'
+                  on ? 'border-accent' : 'border-transparent'
                 }`}
               >
                 <Image
@@ -86,7 +86,7 @@ const SelectionGrid = ({
                 onClick={() => toggle(photo.id)}
                 className={`absolute top-3 right-3 flex size-9 items-center justify-center rounded-full border-2 shadow-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-100 ${
                   on
-                    ? 'border-gold-100 bg-gold-100 text-primary'
+                    ? 'border-secondary-warm bg-accent text-white'
                     : 'border-white bg-black/30 text-transparent hover:bg-black/50'
                 }`}
               >
@@ -131,7 +131,14 @@ const SelectionGrid = ({
 
       <div className="fixed inset-x-0 bottom-0 flex flex-wrap items-center gap-x-8 gap-y-3 bg-primary px-4 py-4 text-white md:px-10 xl:px-[10%]">
         <p aria-live="polite" className="text-[15px] font-medium">
-          {t.gallery.selectedCount.replace('{n}', String(selected.length))}
+          {t.gallery.selectedCount.split('{n}').map((part, i) => (
+            <Fragment key={i}>
+              {i > 0 && (
+                <span className="text-gold-300">{selected.length}</span>
+              )}
+              {part}
+            </Fragment>
+          ))}
         </p>
         <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-1">
           <legend className="sr-only">{t.gallery.format}</legend>

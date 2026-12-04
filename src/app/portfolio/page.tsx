@@ -31,7 +31,7 @@ export default async function PortfolioPage({
         action={{ href: '/contact#book', label: t.portfolio.action }}
         photo={introPhotos.portfolio}
       />
-      <div className="px-4 pb-24 pt-16">
+      <div className="band band-cream px-4 pb-24 pt-16 md:px-10 xl:px-[10%]">
         <CategoryTabs tabs={tabs} label={t.portfolio.filter}>
           {selected.length ? (
             <PortfolioGrid groups={selected} />

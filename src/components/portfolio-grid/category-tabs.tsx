@@ -65,7 +65,7 @@ const CategoryTabs = ({
               <motion.span
                 layoutId="album-tab"
                 aria-hidden
-                className="absolute inset-x-0 bottom-0 h-px bg-primary"
+                className="absolute inset-x-0 bottom-0 h-px bg-accent"
                 transition={
                   still
                     ? { duration: 0 }
