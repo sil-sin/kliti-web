@@ -5,7 +5,7 @@ export const REGION = 'europe-west8'
 // Cloud Tasks is not available in europe-west8
 export const TASKS_REGION = 'europe-west1'
 
-export const MEGA = defineSecret('MEGA')
+export const MEGA_SESSION = defineSecret('MEGA_SESSION')
 export const SMTP_CONNECTION_URI = defineSecret('SMTP_CONNECTION_URI')
 export const CLOUDINARY_API_SECRET = defineSecret('CLOUDINARY_API_SECRET')
 

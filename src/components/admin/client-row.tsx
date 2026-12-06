@@ -97,6 +97,16 @@ const ClientRow = ({
       () => retryDelivery(order.id)
     ])
 
+  // explains a row that has no button yet
+  const note =
+    gallery?.status === 'processing'
+      ? t.admin.notePreparing
+      : gallery?.status === 'ready' && !order
+        ? t.admin.noteWaiting
+        : order?.status === 'paid'
+          ? t.admin.noteDelivering
+          : null
+
   return (
     <tr className="border-b border-black/10">
       <td className="px-4 py-3">{user.name}</td>
@@ -187,6 +197,7 @@ const ClientRow = ({
               {t.admin.copyLink}
             </button>
           )}
+          {note && <span className="text-[15px] text-neutral-500">{note}</span>}
           <span aria-live="polite" className="text-[15px] text-red-700">
             {retry === 'error' ? t.admin.retryError : ''}
             {orderAction === 'error' ? t.admin.actionError : ''}

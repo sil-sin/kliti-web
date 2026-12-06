@@ -4,7 +4,7 @@ import type { MutableFile } from 'megajs'
 
 import {
   ADMIN_EMAIL,
-  MEGA,
+  MEGA_SESSION,
   MEGA_EXPORT_URL,
   NEXT_PUBLIC_APP_URL,
   REGION,
@@ -116,7 +116,7 @@ export const onOrderPaid = onDocumentUpdated(
   {
     document: 'orders/{oid}',
     region: REGION,
-    secrets: [MEGA, SMTP_CONNECTION_URI],
+    secrets: [MEGA_SESSION, SMTP_CONNECTION_URI],
     timeoutSeconds: 540,
     memory: '512MiB'
   },

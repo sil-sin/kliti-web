@@ -13,7 +13,7 @@ import {
   ADMIN_EMAIL,
   CLOUDINARY_API_SECRET,
   configureCloudinary,
-  MEGA,
+  MEGA_SESSION,
   NEXT_PUBLIC_APP_URL,
   REGION,
   TASKS_REGION,
@@ -127,7 +127,7 @@ export const onGalleryCreated = onDocumentCreated(
     region: REGION,
     memory: '1GiB',
     timeoutSeconds: 540,
-    secrets: [MEGA, SMTP_CONNECTION_URI]
+    secrets: [MEGA_SESSION, SMTP_CONNECTION_URI]
   },
   async (event) => {
     const gallery = event.data
@@ -182,7 +182,7 @@ export const makePreviews = onTaskDispatched<{
     rateLimits: { maxConcurrentDispatches: 5 },
     memory: '2GiB',
     timeoutSeconds: 1800,
-    secrets: [MEGA, CLOUDINARY_API_SECRET, SMTP_CONNECTION_URI]
+    secrets: [MEGA_SESSION, CLOUDINARY_API_SECRET, SMTP_CONNECTION_URI]
   },
   async ({ data: { gid, photoIds }, retryCount }) => {
     configureCloudinary()
@@ -267,7 +267,7 @@ export const retryPreviews = onCall<{ gid: string }>(
     region: REGION,
     memory: '1GiB',
     timeoutSeconds: 540,
-    secrets: [MEGA, SMTP_CONNECTION_URI]
+    secrets: [MEGA_SESSION, SMTP_CONNECTION_URI]
   },
   async ({ auth, data }) => {
     if (auth?.token.role !== 'admin')
